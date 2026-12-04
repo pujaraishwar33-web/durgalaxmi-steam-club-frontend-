@@ -1,4 +1,3 @@
-import { ArrowDown } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { STEAM_PILLARS } from '../../data/siteContent';
 
@@ -153,20 +152,6 @@ export function HeroSteamShowcase({
             <h1 className="max-w-3xl text-4xl sm:text-6xl lg:text-[4.25rem] font-extrabold tracking-tight text-white leading-[1.05]">
               Curiosity Creates the Future.
             </h1>
-
-            <p className="mt-5 text-lg sm:text-xl font-medium text-slate-200 tracking-wide">
-              Science. Technology. Engineering. Arts. Mathematics.
-            </p>
-
-            <div className="mt-9">
-              <a
-                href="#steam-story"
-                className="inline-flex items-center gap-2.5 rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-[#142B45] transition-all duration-200 hover:bg-[#E5B34B] hover:-translate-y-0.5 whitespace-nowrap"
-              >
-                Explore STEAM
-                <ArrowDown className="h-4 w-4" aria-hidden="true" />
-              </a>
-            </div>
           </div>
         </div>
       </div>

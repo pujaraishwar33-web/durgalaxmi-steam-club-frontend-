@@ -5,9 +5,10 @@ import { CLUB_LOGO_URL } from '../../data/siteContent';
 
 const NAV_ITEMS = [
   { label: 'Home', to: '/' },
-  { label: 'About', to: '/about' },
   { label: 'Projects', to: '/projects' },
   { label: 'Events & News', to: '/events' },
+  { label: 'Gallery', to: '/gallery' },
+  { label: 'About', to: '/about' },
   { label: 'Team', to: '/team' },
 ];
 
@@ -41,7 +42,7 @@ export function Navbar() {
         {/* Center: Navigation Links */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden md:flex flex-1 items-center justify-center gap-7 lg:gap-9"
+          className="hidden md:flex flex-1 items-center justify-center gap-5 lg:gap-8"
         >
           {NAV_ITEMS.map((item) => (
             <NavLink
