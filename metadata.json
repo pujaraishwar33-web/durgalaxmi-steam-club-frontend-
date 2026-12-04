@@ -1,0 +1,6 @@
+{
+  "name": "Durgalaxmi STEAM Club",
+  "description": "Official institutional website for Durgalaxmi STEAM Club — cultivating young innovators across Science, Technology, Engineering, Arts, and Mathematics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
