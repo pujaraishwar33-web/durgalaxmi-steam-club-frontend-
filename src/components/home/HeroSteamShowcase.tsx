@@ -20,13 +20,28 @@ export function HeroSteamShowcase({
 }: HeroSteamShowcaseProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [videoFailed, setVideoFailed] = useState(false);
+  const [failedBackendSources, setFailedBackendSources] = useState<Set<string>>(
+    () => new Set()
+  );
+
+  // If an API-provided media URL is missing on the host, use the bundled STEAM
+  // imagery instead of leaving the entire hero background blank.
+  useEffect(() => {
+    setFailedBackendSources(new Set());
+    setActiveIndex(0);
+  }, [backendSlides]);
+
+  const fallbackSlides = useMemo(
+    () => STEAM_PILLARS.map((pillar) => ({ src: pillar.image, alt: pillar.alt })),
+    []
+  );
 
   const slides = useMemo(() => {
-    if (backendSlides.length > 0) {
-      return backendSlides;
-    }
-    return STEAM_PILLARS.map((p) => ({ src: p.image, alt: p.alt }));
-  }, [backendSlides]);
+    const usableBackendSlides = backendSlides.filter(
+      (slide) => !failedBackendSources.has(slide.src)
+    );
+    return usableBackendSlides.length > 0 ? usableBackendSlides : fallbackSlides;
+  }, [backendSlides, failedBackendSources, fallbackSlides]);
 
   useEffect(() => {
     const prefersReduced =
@@ -35,7 +50,7 @@ export function HeroSteamShowcase({
     if (prefersReduced || (videoUrl && !videoFailed)) return;
 
     const timer = window.setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % Math.max(slides.length, STEAM_PILLARS.length));
+      setActiveIndex((prev) => (prev + 1) % slides.length);
     }, 4800);
 
     return () => window.clearInterval(timer);
@@ -68,6 +83,13 @@ export function HeroSteamShowcase({
               src={slide.src}
               alt={slide.alt}
               referrerPolicy="no-referrer"
+              onError={() => {
+                setFailedBackendSources((current) => {
+                  const next = new Set(current);
+                  next.add(slide.src);
+                  return next;
+                });
+              }}
               className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-out ${
                 idx === activeSlideIndex ? 'opacity-100 animate-ken-burns' : 'opacity-0'
               }`}
