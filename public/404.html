@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Durgalaxmi STEAM Club</title>
+    <script>
+      (() => {
+        const base = '/durgalaxmi-steam-club-frontend-';
+        const path = window.location.pathname.startsWith(base)
+          ? window.location.pathname.slice(base.length)
+          : window.location.pathname;
+        const route = path.replace(/^\/+/, '') + window.location.search + window.location.hash;
+        sessionStorage.setItem('gh-pages-redirect', route);
+        window.location.replace(base + '/');
+      })();
+    </script>
+  </head>
+  <body>Redirecting to Durgalaxmi STEAM Club…</body>
+</html>
