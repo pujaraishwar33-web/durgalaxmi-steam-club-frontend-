@@ -16,7 +16,7 @@ import Team from './pages/Team';
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename="/durgalaxmi-steam-club-frontend-">
       <Layout>
         <Routes>
           <Route path="/" element={<Home />} />
