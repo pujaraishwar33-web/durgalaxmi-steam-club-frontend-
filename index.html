@@ -3,25 +3,24 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/png" href="/assets/aistudio/image_bf7b664a.png" />
+    <link rel="icon" type="image/png" href="%BASE_URL%assets/aistudio/image_bf7b664a.png" />
     <title>Durgalaxmi STEAM Club — Durga Laxmi Model Secondary School</title>
-    <meta
-      name="description"
-      content="Official website of Durgalaxmi STEAM Club, Durga Laxmi Model Secondary School, Attariya, Kailali — Science, Technology, Engineering, Arts and Mathematics."
-    />
+    <meta name="description" content="Official website of Durgalaxmi STEAM Club, Durga Laxmi Model Secondary School, Attariya, Kailali — Science, Technology, Engineering, Arts and Mathematics." />
     <meta property="og:title" content="Durgalaxmi STEAM Club" />
-    <meta
-      property="og:description"
-      content="Building young innovators through Science, Technology, Engineering, Arts and Mathematics."
-    />
+    <meta property="og:description" content="Building young innovators through Science, Technology, Engineering, Arts and Mathematics." />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script>
+      (() => {
+        const redirect = sessionStorage.getItem('gh-pages-redirect');
+        if (!redirect) return;
+        sessionStorage.removeItem('gh-pages-redirect');
+        window.history.replaceState(null, '', '/durgalaxmi-steam-club-frontend-/' + redirect);
+      })();
+    </script>
   </head>
   <body class="bg-white text-[#142B45] antialiased selection:bg-[#E5B34B]/25 selection:text-[#142B45]">
     <div id="root"></div>
