@@ -1,11 +1,13 @@
-export const CLUB_LOGO_URL = '/assets/aistudio/image_bf7b664a.png';
+const SITE_BASE_URL = import.meta.env.BASE_URL;
+
+export const CLUB_LOGO_URL = `${SITE_BASE_URL}assets/aistudio/image_bf7b664a.png`;
 
 export const EDITORIAL_IMAGES = {
-  heroCampus: '/src/assets/images/hero_steam_campus_1796392154450.jpg',
-  aboutWorkshop: '/src/assets/images/about_editorial_workshop_1796392156604.jpg',
-  steamStillLife: '/src/assets/images/steam_arts_mathematics_1796392154816.jpg',
-  roboticsLab: '/src/assets/images/robotics_engineering_lab_1796392156024.jpg',
-  innovationHall: '/src/assets/images/campus_innovation_hall_1796392156834.jpg',
+  heroCampus: `${SITE_BASE_URL}src/assets/images/hero_steam_campus_1796392154450.jpg`,
+  aboutWorkshop: `${SITE_BASE_URL}src/assets/images/about_editorial_workshop_1796392156604.jpg`,
+  steamStillLife: `${SITE_BASE_URL}src/assets/images/steam_arts_mathematics_1796392154816.jpg`,
+  roboticsLab: `${SITE_BASE_URL}src/assets/images/robotics_engineering_lab_1796392156024.jpg`,
+  innovationHall: `${SITE_BASE_URL}src/assets/images/campus_innovation_hall_1796392156834.jpg`,
 } as const;
 
 export interface SteamPillar {
