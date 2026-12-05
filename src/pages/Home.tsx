@@ -15,6 +15,7 @@ import { GalleryCard } from '../components/gallery/GalleryCard';
 import { LightboxModal, type LightboxSlide } from '../components/gallery/LightboxModal';
 import { HeroSteamShowcase, type HeroMediaSlide } from '../components/home/HeroSteamShowcase';
 import { FeaturedVideoSlides } from '../components/home/FeaturedVideoSlides';
+import { LatestUpdates, type HomeLatestUpdate } from '../components/home/LatestUpdates';
 import { SteamStorySection } from '../components/home/SteamStorySection';
 import { resolveMediaUrl } from '../services/api';
 import {
@@ -25,6 +26,7 @@ import {
 } from '../services/events';
 import { getGalleryItems } from '../services/gallery';
 import { getHomePageVideos } from '../services/siteContent';
+import { getNews } from '../services/news';
 import type { EventItem, GalleryItem, HomePageVideo, Testimonial } from '../types/api';
 import { formatShortDate, isSafeHttpUrl } from '../utils/formatters';
 
@@ -56,6 +58,11 @@ export default function Home() {
     error: null,
   });
 
+  const [latestUpdatesState, setLatestUpdatesState] = useState<AsyncState<HomeLatestUpdate[]>>({
+    data: [],
+    loading: true,
+    error: null,
+  });
   const [homeVideoState, setHomeVideoState] = useState<{
     hero: HomePageVideo[];
     featured: HomePageVideo[];
@@ -123,6 +130,66 @@ export default function Home() {
     }
   }, []);
 
+  const loadLatestUpdates = useCallback(async () => {
+    setLatestUpdatesState((previous) => ({ ...previous, loading: true, error: null }));
+    const results = await Promise.allSettled([getNews(), getEvents(), getGalleryItems()]);
+    const allFailed = results.every((result) => result.status === 'rejected');
+    if (allFailed) {
+      const failure = results.find((result) => result.status === 'rejected');
+      setLatestUpdatesState({
+        data: [],
+        loading: false,
+        error:
+          failure?.status === 'rejected' && failure.reason instanceof Error
+            ? failure.reason.message
+            : 'Unable to load the latest club updates.',
+      });
+      return;
+    }
+
+    const newsItems = results[0].status === 'fulfilled' ? results[0].value : [];
+    const eventItems = results[1].status === 'fulfilled' ? results[1].value : [];
+    const galleryItems = results[2].status === 'fulfilled' ? results[2].value : [];
+
+    const combined: HomeLatestUpdate[] = [
+      ...newsItems.map((item) => ({
+        id: `news-${item.id}`,
+        title: item.title,
+        category: item.category || 'News',
+        date: item.published_at,
+        imageUrl: resolveMediaUrl(item.cover_image_url),
+        href: `/news/${item.slug}`,
+      })),
+      ...eventItems.map((item) => ({
+        id: `event-${item.id}`,
+        title: item.title,
+        category: item.category || 'Event',
+        date: item.updated_at || item.created_at || item.event_date,
+        imageUrl:
+          resolveMediaUrl(item.banner_url) ||
+          resolveMediaUrl(item.poster_url) ||
+          resolveMediaUrl(item.gallery?.[0]?.image_url) ||
+          resolveMediaUrl(item.gallery?.[0]?.image),
+        href: `/events/${item.id}`,
+      })),
+      ...galleryItems.map((item) => ({
+        id: `gallery-${item.id}`,
+        title: item.title,
+        category: item.category || 'Gallery',
+        date: item.uploaded_at,
+        imageUrl: resolveMediaUrl(item.image),
+        href: '/gallery',
+      })),
+    ];
+
+    const latest = combined
+      .filter((item) => item.imageUrl && Number.isFinite(Date.parse(item.date)))
+      .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
+      .slice(0, 3);
+
+    setLatestUpdatesState({ data: latest, loading: false, error: null });
+  }, []);
+
   const loadHomeVideos = useCallback(async () => {
     try {
       const [hero, featured] = await Promise.all([
@@ -143,7 +210,8 @@ export default function Home() {
     void loadGallery();
     void loadTestimonials();
     void loadHomeVideos();
-  }, [loadFeatured, loadUpcoming, loadGallery, loadTestimonials, loadHomeVideos]);
+    void loadLatestUpdates();
+  }, [loadFeatured, loadUpcoming, loadGallery, loadTestimonials, loadHomeVideos, loadLatestUpdates]);
 
   const featured = featuredState.data;
   const heroVideo = homeVideoState.hero[0] ?? null;
@@ -214,15 +282,23 @@ export default function Home() {
         participantsTotal={participantsTotal}
       />
 
-      {/* 2. STEAM STORYTELLING (Clean White Visual Presentation) */}
+      {/* 2. LATEST UPDATES FROM NEWS, EVENTS, AND GALLERY */}
+      <LatestUpdates
+        updates={latestUpdatesState.data}
+        loading={latestUpdatesState.loading}
+        error={latestUpdatesState.error}
+        onRetry={loadLatestUpdates}
+      />
+
+      {/* 3. STEAM STORYTELLING (Clean White Visual Presentation) */}
       <Reveal>
         <SteamStorySection />
       </Reveal>
 
-      {/* 3. EDITORIAL VIDEO SLIDES (managed in Django Admin) */}
+      {/* 4. EDITORIAL VIDEO SLIDES (managed in Django Admin) */}
       <FeaturedVideoSlides videos={homeVideoState.featured} />
 
-      {/* 4. FEATURED EVENT (Live Django /api/events/featured/) */}
+      {/* 5. FEATURED EVENT (Live Django /api/events/featured/) */}
       <section className="border-t border-[#EEEEEE] bg-[#F8F9FA] py-20">
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
           <SectionHeader
@@ -328,7 +404,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 5. UPCOMING EVENTS (Live Django /api/events/upcoming/) */}
+      {/* 6. UPCOMING EVENTS (Live Django /api/events/upcoming/) */}
       <section
         id="upcoming-events"
         className="scroll-mt-20 border-t border-[#EEEEEE] bg-white py-20"
@@ -368,7 +444,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 6. EDITORIAL GALLERY (White House-inspired 2-column cards, /api/gallery/gallery/) */}
+      {/* 7. EDITORIAL GALLERY (White House-inspired 2-column cards, /api/gallery/gallery/) */}
       <section className="border-t border-[#EEEEEE] bg-[#F8F9FA] py-20">
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
           <SectionHeader
@@ -419,7 +495,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 7. TESTIMONIALS (Live Django /api/events/testimonials/) */}
+      {/* 8. TESTIMONIALS (Live Django /api/events/testimonials/) */}
       <section className="border-t border-[#EEEEEE] bg-white py-20">
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
           <SectionHeader title="Testimonials" />
