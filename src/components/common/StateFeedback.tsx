@@ -105,19 +105,15 @@ export function EventCardSkeleton({ count = 3 }: { count?: number }) {
   );
 }
 
-export function GalleryGridSkeleton({ count = 6 }: { count?: number }) {
+export function GalleryGridSkeleton({ count = 4 }: { count?: number }) {
   return (
-    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid gap-6 md:grid-cols-2 lg:gap-8">
       {Array.from({ length: count }).map((_, i) => (
         <div
           key={i}
-          className="rounded-xl border border-[#142B45]/10 bg-white overflow-hidden animate-pulse"
+          className="bg-slate-100 overflow-hidden animate-pulse"
         >
-          <div className="aspect-[4/3] w-full bg-slate-100" />
-          <div className="p-4 space-y-2">
-            <div className="h-3 w-1/3 rounded bg-slate-100" />
-            <div className="h-4 w-3/4 rounded bg-slate-200" />
-          </div>
+          <div className="aspect-[16/10] w-full bg-slate-200/70" />
         </div>
       ))}
     </div>

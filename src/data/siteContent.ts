@@ -23,7 +23,7 @@ export const STEAM_PILLARS: SteamPillar[] = [
   {
     letter: 'S',
     title: 'Science',
-    line: 'Observation, experiment, and evidence.',
+    line: 'Turning everyday curiosity into careful observation, structured experiments, and evidence-based discovery.',
     accent: '#2563EB',
     image: EDITORIAL_IMAGES.heroCampus,
     alt: 'Students conducting optical and robotics experiments in the campus lab',
@@ -31,7 +31,7 @@ export const STEAM_PILLARS: SteamPillar[] = [
   {
     letter: 'T',
     title: 'Technology',
-    line: 'Software, embedded hardware, and computing.',
+    line: 'Building practical fluency across software, sensors, microcontrollers, and modern digital tools.',
     accent: '#E5B34B',
     image: EDITORIAL_IMAGES.aboutWorkshop,
     alt: 'Students testing microcontroller sensors and data waveforms',
@@ -39,7 +39,7 @@ export const STEAM_PILLARS: SteamPillar[] = [
   {
     letter: 'E',
     title: 'Engineering',
-    line: 'Prototyping mechanisms built to work.',
+    line: 'Designing, prototyping, and refining mechanical and electronic systems built to solve real problems.',
     accent: '#142B45',
     image: EDITORIAL_IMAGES.roboticsLab,
     alt: 'Student robotics arm prototype and diagnostic oscilloscope',
@@ -47,7 +47,7 @@ export const STEAM_PILLARS: SteamPillar[] = [
   {
     letter: 'A',
     title: 'Arts',
-    line: 'Human-centered design and visual clarity.',
+    line: 'Bringing human-centered design, visual storytelling, and craft into every technical creation.',
     accent: '#7C3AED',
     image: EDITORIAL_IMAGES.innovationHall,
     alt: 'Students presenting structural models in a sunlit exhibition hall',
@@ -55,7 +55,7 @@ export const STEAM_PILLARS: SteamPillar[] = [
   {
     letter: 'M',
     title: 'Mathematics',
-    line: 'Pattern, geometry, and quantitative rigor.',
+    line: 'Applying pattern recognition, geometry, and quantitative reasoning as the foundation of innovation.',
     accent: '#059669',
     image: EDITORIAL_IMAGES.steamStillLife,
     alt: 'Geometric polyhedra, drafting compass, prism, and circuit board',
@@ -69,6 +69,8 @@ export const SITE_INFO = {
   estdDate: 'Estd. 2083/03/10 B.S.',
   email: 'contact@durgalaxmisteam.org',
   githubUrl: 'https://github.com/pujaraishwar33-web',
+  tiktokUrl: 'https://www.tiktok.com/@durga.laxmi.steam',
+  facebookUrl: 'https://www.facebook.com/DurgalaxmiSTEAMCLUB',
 };
 
 export const ABOUT_CONTENT = {

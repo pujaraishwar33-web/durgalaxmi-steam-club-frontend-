@@ -1,4 +1,4 @@
-import { ArrowRight, ExternalLink, Quote } from 'lucide-react';
+import { ArrowRight, ExternalLink } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MediaFrame } from '../components/common/MediaFrame';
@@ -11,6 +11,7 @@ import {
   SectionHeader,
 } from '../components/common/StateFeedback';
 import { EventCard } from '../components/events/EventCard';
+import { GalleryCard } from '../components/gallery/GalleryCard';
 import { LightboxModal, type LightboxSlide } from '../components/gallery/LightboxModal';
 import { HeroSteamShowcase, type HeroMediaSlide } from '../components/home/HeroSteamShowcase';
 import { SteamStorySection } from '../components/home/SteamStorySection';
@@ -129,6 +130,18 @@ export default function Home() {
       resolveMediaUrl(featured.poster_url) ||
       resolveMediaUrl(featured.gallery?.[0]?.image_url)
     : null;
+  const upcomingEventTitle = upcomingState.data[0]?.title ?? null;
+  const participantsTotal = useMemo(() => {
+    const ids = new Set<number>();
+    let total = 0;
+    for (const evt of [...upcomingState.data, ...(featured ? [featured] : [])]) {
+      if (!ids.has(evt.id)) {
+        ids.add(evt.id);
+        total += Number(evt.participants_count) || 0;
+      }
+    }
+    return total;
+  }, [featured, upcomingState.data]);
 
   // Build hero slides from real backend gallery/event imagery when available
   const heroBackendSlides: HeroMediaSlide[] = useMemo(() => {
@@ -166,12 +179,14 @@ export default function Home() {
   );
 
   return (
-    <div>
+    <>
       {/* 1. CINEMATIC HERO WITH BACKEND VIDEO / KEN BURNS PHOTOGRAPHY */}
       <HeroSteamShowcase
         videoUrl={featuredVideoUrl}
         posterUrl={featuredImageUrl}
         backendSlides={heroBackendSlides}
+        upcomingEventTitle={upcomingEventTitle}
+        participantsTotal={participantsTotal}
       />
 
       {/* 2. STEAM STORYTELLING (Clean White Visual Presentation) */}
@@ -186,10 +201,10 @@ export default function Home() {
             title="Featured Event"
             action={
               <Link
-                to="/events"
+                to="/news"
                 className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2563EB] hover:text-[#142B45]"
               >
-                Events &amp; News
+                Club News
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             }
@@ -207,9 +222,10 @@ export default function Home() {
                 action={
                   <Link
                     to="/events"
-                    className="rounded-full bg-[#142B45] px-5 py-2 text-xs font-semibold text-white hover:bg-[#2563EB] transition-colors"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#142B45] px-5 py-2 text-xs font-semibold text-white hover:bg-[#2563EB] transition-colors"
                   >
-                    View Events &amp; News
+                    View Events
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
                 }
               />
@@ -285,7 +301,10 @@ export default function Home() {
       </section>
 
       {/* 4. UPCOMING EVENTS (Live Django /api/events/upcoming/) */}
-      <section className="border-t border-[#EEEEEE] bg-white py-20">
+      <section
+        id="upcoming-events"
+        className="scroll-mt-20 border-t border-[#EEEEEE] bg-white py-20"
+      >
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
           <SectionHeader
             title="Upcoming Events"
@@ -321,7 +340,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 5. HORIZONTAL GALLERY STRIP (Live Django /api/gallery/gallery/) */}
+      {/* 5. EDITORIAL GALLERY (White House-inspired 2-column cards, /api/gallery/gallery/) */}
       <section className="border-t border-[#EEEEEE] bg-[#F8F9FA] py-20">
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
           <SectionHeader
@@ -339,7 +358,7 @@ export default function Home() {
 
           <Reveal className="mt-8">
             {galleryState.loading ? (
-              <GalleryGridSkeleton count={3} />
+              <GalleryGridSkeleton count={4} />
             ) : galleryState.error ? (
               <ErrorBanner message={galleryState.error} onRetry={loadGallery} />
             ) : galleryState.data.length === 0 ? (
@@ -348,33 +367,22 @@ export default function Home() {
                 description="Real photographs uploaded to the Django gallery will appear here."
               />
             ) : (
-              <div className="flex gap-5 overflow-x-auto pb-4 snap-x snap-mandatory">
-                {galleryState.data.slice(0, 10).map((item) => {
+              <div className="grid gap-6 md:grid-cols-2 lg:gap-8">
+                {galleryState.data.slice(0, 4).map((item) => {
                   const src = resolveMediaUrl(item.image);
                   const slideIdx = lightboxSlides.findIndex((s) => s.id === item.id);
                   return (
-                    <button
+                    <GalleryCard
                       key={item.id}
-                      type="button"
+                      src={src}
+                      title={item.title}
+                      date={item.uploaded_at}
+                      category={item.category}
+                      disabled={slideIdx < 0}
                       onClick={() => {
                         if (slideIdx >= 0) setLightboxIndex(slideIdx);
                       }}
-                      disabled={slideIdx < 0}
-                      className="group w-[290px] sm:w-[340px] shrink-0 snap-start overflow-hidden rounded-lg border border-[#E8EAED] bg-white text-left cursor-pointer disabled:cursor-default"
-                    >
-                      <MediaFrame
-                        src={src}
-                        alt={item.title}
-                        aspectClassName="aspect-[4/3]"
-                        className="border-0"
-                        imgClassName="object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-                      <div className="p-4">
-                        <p className="text-sm font-semibold text-[#142B45] truncate">
-                          {item.title}
-                        </p>
-                      </div>
-                    </button>
+                    />
                   );
                 })}
               </div>
@@ -394,7 +402,7 @@ export default function Home() {
                 {[0, 1, 2].map((i) => (
                   <div
                     key={i}
-                    className="h-44 rounded-lg border border-[#E8EAED] bg-[#F8F9FA] animate-pulse"
+                    className="h-52 rounded-xl border border-[#E8EAED] bg-[#F8F9FA] animate-pulse"
                   />
                 ))}
               </div>
@@ -412,31 +420,40 @@ export default function Home() {
                   return (
                     <figure
                       key={item.id}
-                      className="flex flex-col justify-between rounded-lg border border-[#E8EAED] bg-white p-6"
+                      className="flex flex-col justify-between rounded-xl border border-[#E8EAED] bg-[#FAFBFD] p-7 sm:p-8 transition-all duration-200 hover:bg-white hover:border-[#CBD5E1] hover:shadow-xs"
                     >
                       <div>
-                        <Quote className="h-4 w-4 text-[#E5B34B]" aria-hidden="true" />
-                        <blockquote className="mt-3 text-sm text-[#142B45] leading-relaxed">
-                          “{item.comment}”
+                        <span
+                          aria-hidden="true"
+                          className="block font-[var(--font-serif)] text-4xl leading-none text-[#2563EB]/35 select-none"
+                        >
+                          &ldquo;
+                        </span>
+                        <blockquote className="mt-2 font-[var(--font-serif)] text-base sm:text-[17px] text-[#142B45] leading-[1.7]">
+                          {item.comment}
                         </blockquote>
                       </div>
-                      <figcaption className="mt-5 flex items-center gap-3 pt-4 border-t border-[#F1F3F4]">
+                      <figcaption className="mt-7 flex items-center gap-3.5 border-t border-[#EEEEEE] pt-5">
                         {avatar ? (
                           <img
                             src={avatar}
                             alt={item.name}
                             referrerPolicy="no-referrer"
-                            className="h-9 w-9 rounded-full object-cover"
+                            className="h-11 w-11 rounded-full object-cover ring-1 ring-[#E8EAED] shrink-0"
                           />
                         ) : (
-                          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#142B45] text-xs font-bold text-white">
+                          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#142B45] text-xs font-bold tracking-wider text-white">
                             {item.name.slice(0, 2).toUpperCase()}
                           </div>
                         )}
-                        <div>
-                          <div className="text-sm font-semibold text-[#142B45]">{item.name}</div>
+                        <div className="min-w-0">
+                          <div className="truncate text-sm font-bold text-[#142B45]">
+                            {item.name}
+                          </div>
                           {item.role && (
-                            <div className="text-xs text-[#5F6368]">{item.role}</div>
+                            <div className="truncate text-xs font-medium text-[#5F6368] mt-0.5">
+                              {item.role}
+                            </div>
                           )}
                         </div>
                       </figcaption>
@@ -455,6 +472,6 @@ export default function Home() {
         onClose={() => setLightboxIndex(null)}
         onChangeIndex={setLightboxIndex}
       />
-    </div>
+    </>
   );
 }

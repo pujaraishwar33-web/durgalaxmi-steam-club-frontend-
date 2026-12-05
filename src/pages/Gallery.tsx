@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { MediaFrame } from '../components/common/MediaFrame';
+import { GalleryCard } from '../components/gallery/GalleryCard';
 import {
   EmptyStateCard,
   ErrorBanner,
@@ -71,13 +71,13 @@ export default function Gallery() {
   );
 
   return (
-    <div className="bg-white py-14 sm:py-20">
+    <section className="bg-white pt-6 pb-14 sm:pt-8 sm:pb-20">
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#142B45]">
             Gallery
           </h1>
-          <p className="mt-4 text-base sm:text-lg text-[#5F6368]">
+          <p className="mt-3 text-base sm:text-lg text-[#5F6368]">
             Moments from club workshops, science fairs, and student creations.
           </p>
         </div>
@@ -86,7 +86,7 @@ export default function Gallery() {
           <div
             role="group"
             aria-label="Filter gallery"
-            className="mt-8 flex flex-wrap items-center gap-2 border-y border-[#EEEEEE] py-4"
+            className="mt-7 flex flex-wrap items-center gap-2 border-y border-[#EEEEEE] py-4"
           >
             {categories.map((cat) => (
               <button
@@ -105,9 +105,9 @@ export default function Gallery() {
           </div>
         )}
 
-        <div className="mt-10">
+        <div className="mt-8">
           {loading ? (
-            <GalleryGridSkeleton count={6} />
+            <GalleryGridSkeleton count={4} />
           ) : error ? (
             <ErrorBanner message={error} onRetry={loadGallery} />
           ) : filteredItems.length === 0 ? (
@@ -116,33 +116,22 @@ export default function Gallery() {
               description="Gallery photographs from the Django backend will appear here."
             />
           ) : (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-6 md:grid-cols-2 lg:gap-8">
               {filteredItems.map((item) => {
                 const src = resolveMediaUrl(item.image);
                 const slideIdx = lightboxSlides.findIndex((s) => s.id === item.id);
                 return (
-                  <button
+                  <GalleryCard
                     key={item.id}
-                    type="button"
+                    src={src}
+                    title={item.title}
+                    date={item.uploaded_at}
+                    category={item.category}
+                    disabled={slideIdx < 0}
                     onClick={() => {
                       if (slideIdx >= 0) setLightboxIndex(slideIdx);
                     }}
-                    disabled={slideIdx < 0}
-                    className="group overflow-hidden rounded-lg border border-[#E8EAED] bg-white text-left cursor-pointer disabled:cursor-default"
-                  >
-                    <MediaFrame
-                      src={src}
-                      alt={item.title}
-                      aspectClassName="aspect-[4/3]"
-                      className="border-0"
-                      imgClassName="object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                    <div className="p-4">
-                      <p className="text-sm font-semibold text-[#142B45] truncate">
-                        {item.title}
-                      </p>
-                    </div>
-                  </button>
+                  />
                 );
               })}
             </div>
@@ -156,6 +145,6 @@ export default function Gallery() {
         onClose={() => setLightboxIndex(null)}
         onChangeIndex={setLightboxIndex}
       />
-    </div>
+    </section>
   );
 }

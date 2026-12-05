@@ -23,7 +23,9 @@ export function Layout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col bg-white text-[#142B45]">
       <Navbar />
-      <main className="flex-1">{children}</main>
+      <main key={pathname} className="flex-1 animate-page-enter">
+        {children}
+      </main>
       <Footer />
       <BackToTop />
     </div>

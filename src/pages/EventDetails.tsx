@@ -72,44 +72,44 @@ export default function EventDetails() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-[1280px] px-4 py-14 sm:px-6 lg:px-8 animate-pulse">
+      <section className="mx-auto max-w-[1280px] px-4 pt-6 pb-14 sm:px-6 sm:pt-8 lg:px-8 animate-pulse">
         <div className="h-4 w-28 rounded bg-slate-100" />
         <div className="mt-5 h-10 w-2/3 rounded bg-slate-200" />
         <div className="mt-8 aspect-[16/9] w-full rounded-lg bg-slate-100" />
-      </div>
+      </section>
     );
   }
 
   if (error) {
     return (
-      <div className="mx-auto max-w-[1280px] px-4 py-14 sm:px-6 lg:px-8 space-y-6">
+      <section className="mx-auto max-w-[1280px] px-4 pt-6 pb-14 sm:px-6 sm:pt-8 lg:px-8 space-y-6">
         <Link
           to="/events"
           className="inline-flex items-center gap-2 text-xs font-semibold text-[#2563EB]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Back to Events &amp; News
+          Back to Events
         </Link>
         <ErrorBanner message={error} onRetry={loadDetails} />
-      </div>
+      </section>
     );
   }
 
   if (!event) {
     return (
-      <div className="mx-auto max-w-[1280px] px-4 py-14 sm:px-6 lg:px-8 space-y-6">
+      <section className="mx-auto max-w-[1280px] px-4 pt-6 pb-14 sm:px-6 sm:pt-8 lg:px-8 space-y-6">
         <Link
           to="/events"
           className="inline-flex items-center gap-2 text-xs font-semibold text-[#2563EB]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Back to Events &amp; News
+          Back to Events
         </Link>
         <EmptyStateCard
           title="Event not found"
           description="This event is no longer available."
         />
-      </div>
+      </section>
     );
   }
 
@@ -121,14 +121,14 @@ export default function EventDetails() {
     !event.is_past && event.registration_open && isSafeHttpUrl(event.registration_url);
 
   return (
-    <article className="bg-white py-12 sm:py-16">
+    <article className="bg-white pt-6 pb-12 sm:pt-8 sm:pb-16">
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
         <Link
           to="/events"
           className="inline-flex items-center gap-2 text-xs font-semibold text-[#5F6368] hover:text-[#142B45]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Events &amp; News
+          Events
         </Link>
 
         <header className="mt-5 max-w-3xl">
@@ -222,27 +222,41 @@ export default function EventDetails() {
                     return (
                       <figure
                         key={t.id}
-                        className="rounded-lg border border-[#E8EAED] bg-[#F8F9FA] p-5"
+                        className="flex flex-col justify-between rounded-xl border border-[#E8EAED] bg-[#FAFBFD] p-6"
                       >
-                        <blockquote className="text-sm text-[#142B45] leading-relaxed">
-                          “{t.comment}”
-                        </blockquote>
-                        <figcaption className="mt-4 flex items-center gap-3">
+                        <div>
+                          <span
+                            aria-hidden="true"
+                            className="block font-[var(--font-serif)] text-3xl leading-none text-[#2563EB]/35 select-none"
+                          >
+                            &ldquo;
+                          </span>
+                          <blockquote className="mt-1.5 font-[var(--font-serif)] text-base text-[#142B45] leading-[1.7]">
+                            {t.comment}
+                          </blockquote>
+                        </div>
+                        <figcaption className="mt-5 flex items-center gap-3 border-t border-[#EEEEEE] pt-4">
                           {avatar ? (
                             <img
                               src={avatar}
                               alt={t.name}
                               referrerPolicy="no-referrer"
-                              className="h-8 w-8 rounded-full object-cover"
+                              className="h-10 w-10 rounded-full object-cover ring-1 ring-[#E8EAED] shrink-0"
                             />
                           ) : (
-                            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#142B45] text-xs font-bold text-white">
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#142B45] text-xs font-bold tracking-wider text-white">
                               {t.name.slice(0, 2).toUpperCase()}
                             </div>
                           )}
-                          <div>
-                            <div className="text-sm font-semibold text-[#142B45]">{t.name}</div>
-                            {t.role && <div className="text-xs text-[#5F6368]">{t.role}</div>}
+                          <div className="min-w-0">
+                            <div className="truncate text-sm font-bold text-[#142B45]">
+                              {t.name}
+                            </div>
+                            {t.role && (
+                              <div className="truncate text-xs font-medium text-[#5F6368]">
+                                {t.role}
+                              </div>
+                            )}
                           </div>
                         </figcaption>
                       </figure>

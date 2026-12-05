@@ -1,4 +1,4 @@
-import { Github, Mail, MapPin } from 'lucide-react';
+import { Facebook, MapPin } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { CLUB_LOGO_URL, SITE_INFO } from '../../data/siteContent';
 
@@ -33,21 +33,30 @@ export function Footer() {
 
             <div className="mt-5 flex items-center gap-2.5">
               <a
-                href={SITE_INFO.githubUrl}
+                href={SITE_INFO.facebookUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="GitHub"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E8EAED] bg-white text-[#5F6368] hover:text-[#142B45] transition-colors"
-              >
-                <Github className="h-4 w-4" aria-hidden="true" />
-              </a>
-              <Link
-                to="/contact"
-                aria-label="Contact"
+                aria-label="Facebook"
                 className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E8EAED] bg-white text-[#5F6368] hover:text-[#2563EB] transition-colors"
               >
-                <Mail className="h-4 w-4" aria-hidden="true" />
-              </Link>
+                <Facebook className="h-4 w-4" aria-hidden="true" />
+              </a>
+              <a
+                href={SITE_INFO.tiktokUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="TikTok"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E8EAED] bg-white text-[#5F6368] hover:text-[#142B45] transition-colors"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  className="h-4 w-4"
+                  aria-hidden="true"
+                >
+                  <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 0 0-.79-.05A6.34 6.34 0 0 0 3.15 15a6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.87a8.16 8.16 0 0 0 4.76 1.52v-3.4a4.85 4.85 0 0 1-1-.3Z" />
+                </svg>
+              </a>
             </div>
           </div>
 
@@ -82,7 +91,12 @@ export function Footer() {
             <ul className="mt-3.5 space-y-2.5 text-sm text-[#5F6368]">
               <li>
                 <Link to="/events" className="hover:text-[#142B45] transition-colors">
-                  Events &amp; News
+                  Events
+                </Link>
+              </li>
+              <li>
+                <Link to="/news" className="hover:text-[#142B45] transition-colors">
+                  News
                 </Link>
               </li>
               <li>
@@ -114,7 +128,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-2 border-t border-[#E8EAED] pt-6 text-xs text-[#5F6368] sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-12 flex flex-col items-center justify-center gap-1.5 border-t border-[#E8EAED] pt-6 text-center text-xs text-[#5F6368]">
           <p>© {year} {SITE_INFO.clubName}</p>
           <p>Science · Technology · Engineering · Arts · Mathematics</p>
         </div>

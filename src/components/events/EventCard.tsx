@@ -49,7 +49,10 @@ export function EventCard({ event }: EventCardProps) {
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2563EB] hover:text-[#142B45] transition-colors"
           >
             View Event
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            <ArrowRight
+              className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
+              aria-hidden="true"
+            />
           </Link>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import { CheckCircle2, Loader2, MapPin, Send } from 'lucide-react';
+import { CheckCircle2, Facebook, Loader2, MapPin } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { SITE_INFO } from '../data/siteContent';
@@ -86,18 +86,18 @@ export default function Contact() {
   };
 
   return (
-    <div className="bg-white py-14 sm:py-20">
+    <section className="bg-white pt-6 pb-14 sm:pt-8 sm:pb-20">
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#142B45]">
             Contact
           </h1>
-          <p className="mt-4 text-base sm:text-lg text-[#5F6368]">
+          <p className="mt-3 text-base sm:text-lg text-[#5F6368]">
             Reach out to {SITE_INFO.clubName} at {SITE_INFO.institution}.
           </p>
         </div>
 
-        <div className="mt-12 grid gap-10 lg:grid-cols-12 lg:items-start">
+        <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:items-start">
           <form
             onSubmit={handleSubmit}
             noValidate
@@ -215,10 +215,7 @@ export default function Contact() {
                   Sending...
                 </>
               ) : (
-                <>
-                  <Send className="h-4 w-4" aria-hidden="true" />
-                  Send Message
-                </>
+                'Send Message'
               )}
             </button>
           </form>
@@ -230,9 +227,36 @@ export default function Contact() {
               <span>{SITE_INFO.location}</span>
             </p>
             <p className="text-xs text-[#5F6368]">{SITE_INFO.estdDate}</p>
+            <div className="flex items-center gap-2.5 pt-2 border-t border-[#E8EAED]">
+              <a
+                href={SITE_INFO.facebookUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Facebook"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E8EAED] bg-white text-[#5F6368] hover:text-[#2563EB] transition-colors"
+              >
+                <Facebook className="h-4 w-4" aria-hidden="true" />
+              </a>
+              <a
+                href={SITE_INFO.tiktokUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="TikTok"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E8EAED] bg-white text-[#5F6368] hover:text-[#142B45] transition-colors"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  className="h-4 w-4"
+                  aria-hidden="true"
+                >
+                  <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 0 0-.79-.05A6.34 6.34 0 0 0 3.15 15a6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.87a8.16 8.16 0 0 0 4.76 1.52v-3.4a4.85 4.85 0 0 1-1-.3Z" />
+                </svg>
+              </a>
+            </div>
           </aside>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

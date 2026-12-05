@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 
 export default function NotFound() {
   return (
-    <div className="mx-auto max-w-[1280px] px-4 py-24 sm:px-6 lg:px-8 text-center">
+    <section className="mx-auto max-w-[1280px] px-4 pt-12 pb-20 sm:px-6 sm:pt-16 lg:px-8 text-center">
       <p className="font-[var(--font-mono)] text-xs font-semibold text-[#2563EB]">404</p>
       <h1 className="mt-3 text-3xl sm:text-4xl font-extrabold tracking-tight text-[#142B45]">
         Page not found
@@ -20,6 +20,6 @@ export default function NotFound() {
           Return to Home
         </Link>
       </div>
-    </div>
+    </section>
   );
 }
