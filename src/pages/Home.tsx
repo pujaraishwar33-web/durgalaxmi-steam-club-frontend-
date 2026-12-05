@@ -149,6 +149,7 @@ export default function Home() {
   const heroVideo = homeVideoState.hero[0] ?? null;
   const heroVideoUrl = resolveMediaUrl(heroVideo?.video_url);
   const heroPosterUrl = resolveMediaUrl(heroVideo?.poster_image_url);
+  const featuredEventVideoUrl = resolveMediaUrl(featured?.video_url);
   const featuredImageUrl = featured
     ? resolveMediaUrl(featured.banner_url) ||
       resolveMediaUrl(featured.poster_url) ||
@@ -260,9 +261,9 @@ export default function Home() {
               <div className="overflow-hidden rounded-lg border border-[#E8EAED] bg-white">
                 <div className="grid lg:grid-cols-12 items-stretch">
                   <div className="lg:col-span-7 bg-[#F8F9FA]">
-                    {featuredVideoUrl ? (
+                    {featuredEventVideoUrl ? (
                       <video
-                        src={featuredVideoUrl}
+                        src={featuredEventVideoUrl}
                         poster={featuredImageUrl ?? undefined}
                         autoPlay
                         muted
