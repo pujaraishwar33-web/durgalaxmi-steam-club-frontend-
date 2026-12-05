@@ -1,16 +1,40 @@
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AdvisoryMemberCard,
   ExecutiveMemberCard,
 } from '../components/team/TeamProfileCards';
+import { ErrorBanner } from '../components/common/StateFeedback';
 import { SITE_INFO } from '../data/siteContent';
-import {
-  ADVISORY_COMMITTEE,
-  ADVISORY_ROLE_CATEGORIES,
-  EXECUTIVE_TEAM,
-} from '../data/teamData';
+import { ADVISORY_ROLE_CATEGORIES, type AdvisoryMember, type ExecutiveMember } from '../data/teamData';
+import { getTeamRoster } from '../services/team';
 
 export default function Team() {
+  const [executiveTeam, setExecutiveTeam] = useState<ExecutiveMember[]>([]);
+  const [advisoryCommittee, setAdvisoryCommittee] = useState<AdvisoryMember[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadTeam = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const roster = await getTeamRoster();
+      setExecutiveTeam(roster.executiveTeam);
+      setAdvisoryCommittee(roster.advisoryCommittee);
+    } catch (err) {
+      setExecutiveTeam([]);
+      setAdvisoryCommittee([]);
+      setError(err instanceof Error ? err.message : 'Unable to load the club team.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadTeam();
+  }, [loadTeam]);
+
   return (
     <>
       {/* Page Header & Section 1: Executive Team */}
@@ -31,6 +55,12 @@ export default function Team() {
             </p>
           </div>
 
+          {error && (
+            <div className="mt-8">
+              <ErrorBanner message={error} onRetry={loadTeam} />
+            </div>
+          )}
+
           <div className="mt-12 border-b border-[#142B45]/10 pb-5">
             <h2
               id="executive-team-heading"
@@ -44,9 +74,15 @@ export default function Team() {
           </div>
 
           <div className="mt-8">
-            {EXECUTIVE_TEAM.length > 0 ? (
+            {loading ? (
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-label="Loading executive team">
+                {[0, 1, 2].map((item) => (
+                  <div key={item} className="h-64 animate-pulse rounded-2xl border border-[#E8EAED] bg-[#FAFBFD]" />
+                ))}
+              </div>
+            ) : executiveTeam.length > 0 ? (
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {EXECUTIVE_TEAM.map((member) => (
+                {executiveTeam.map((member) => (
                   <ExecutiveMemberCard key={member.id} member={member} />
                 ))}
               </div>
@@ -101,9 +137,15 @@ export default function Team() {
           </div>
 
           <div className="mt-8">
-            {ADVISORY_COMMITTEE.length > 0 ? (
+            {loading ? (
+              <div className="space-y-4" aria-label="Loading advisory committee">
+                {[0, 1].map((item) => (
+                  <div key={item} className="h-36 animate-pulse rounded-2xl border border-[#E2DDD3] bg-white" />
+                ))}
+              </div>
+            ) : advisoryCommittee.length > 0 ? (
               <div className="grid gap-6 lg:grid-cols-2">
-                {ADVISORY_COMMITTEE.map((advisor) => (
+                {advisoryCommittee.map((advisor) => (
                   <AdvisoryMemberCard key={advisor.id} member={advisor} />
                 ))}
               </div>
