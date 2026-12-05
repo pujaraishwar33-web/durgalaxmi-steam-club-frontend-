@@ -1,6 +1,6 @@
 const SITE_BASE_URL = import.meta.env.BASE_URL;
 
-export const CLUB_LOGO_URL = `${SITE_BASE_URL}assets/aistudio/image_bf7b664a.png`;
+export const CLUB_LOGO_URL = `${SITE_BASE_URL}club-logo.png`;
 
 export const EDITORIAL_IMAGES = {
   heroCampus: `${SITE_BASE_URL}src/assets/images/hero_steam_campus_1796392154450.jpg`,

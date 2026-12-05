@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { EmptyStateCard, ErrorBanner } from '../components/common/StateFeedback';
 import { MediaFrame } from '../components/common/MediaFrame';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { resolveMediaUrl } from '../services/api';
 import { getNewsArticle } from '../services/news';
 import type { NewsArticle } from '../types/api';
@@ -13,6 +14,10 @@ export default function NewsDetails() {
   const [article, setArticle] = useState<NewsArticle | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  useDocumentTitle(
+    loading ? 'News Article' : article?.title ? article.title : error ? 'News Article' : 'News Article Not Found'
+  );
 
   const loadArticle = useCallback(async () => {
     if (!slug) {

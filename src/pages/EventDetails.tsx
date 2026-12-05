@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 import { MediaFrame } from '../components/common/MediaFrame';
 import { EmptyStateCard, ErrorBanner } from '../components/common/StateFeedback';
 import { LightboxModal, type LightboxSlide } from '../components/gallery/LightboxModal';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { resolveMediaUrl } from '../services/api';
 import { getEventById, getEventGallery } from '../services/events';
 import type { EventGalleryItem, EventItem } from '../types/api';
@@ -16,6 +17,10 @@ export default function EventDetails() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+
+  useDocumentTitle(
+    loading ? 'Event Details' : event?.title ? event.title : error ? 'Event Details' : 'Event Not Found'
+  );
 
   const loadDetails = useCallback(async () => {
     if (!id) return;

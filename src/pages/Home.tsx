@@ -13,7 +13,14 @@ import {
 import { EventCard } from '../components/events/EventCard';
 import { GalleryCard } from '../components/gallery/GalleryCard';
 import { LightboxModal, type LightboxSlide } from '../components/gallery/LightboxModal';
-import { HeroSteamShowcase, type HeroMediaSlide } from '../components/home/HeroSteamShowcase';
+import {
+  FeaturedVideoSlidesSection,
+  type FeaturedVideoSlide,
+} from '../components/home/FeaturedVideoSlidesSection';
+import {
+  HeroSteamShowcase,
+  type HeroMediaSlide,
+} from '../components/home/HeroSteamShowcase';
 import { SteamStorySection } from '../components/home/SteamStorySection';
 import { resolveMediaUrl } from '../services/api';
 import {
@@ -23,7 +30,8 @@ import {
   getUpcomingEvents,
 } from '../services/events';
 import { getGalleryItems } from '../services/gallery';
-import type { EventItem, GalleryItem, Testimonial } from '../types/api';
+import { getHomepageVideos } from '../services/videos';
+import type { EventItem, GalleryItem, HomepageVideo, Testimonial } from '../types/api';
 import { formatShortDate, isSafeHttpUrl } from '../utils/formatters';
 
 interface AsyncState<T> {
@@ -32,7 +40,17 @@ interface AsyncState<T> {
   error: string | null;
 }
 
+function sortGalleryNewestFirst(items: GalleryItem[]): GalleryItem[] {
+  return [...items].sort((a, b) => {
+    const timeA = Date.parse(a.uploaded_at || '');
+    const timeB = Date.parse(b.uploaded_at || '');
+    return (Number.isNaN(timeB) ? 0 : timeB) - (Number.isNaN(timeA) ? 0 : timeA);
+  });
+}
+
 export default function Home() {
+  const [heroVideos, setHeroVideos] = useState<HomepageVideo[]>([]);
+  const [featuredVideos, setFeaturedVideos] = useState<HomepageVideo[]>([]);
   const [featuredState, setFeaturedState] = useState<AsyncState<EventItem | null>>({
     data: null,
     loading: true,
@@ -55,6 +73,15 @@ export default function Home() {
   });
 
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+
+  const loadHomepageMedia = useCallback(async () => {
+    const [heroRes, featuredRes] = await Promise.allSettled([
+      getHomepageVideos('hero'),
+      getHomepageVideos('featured'),
+    ]);
+    setHeroVideos(heroRes.status === 'fulfilled' ? heroRes.value : []);
+    setFeaturedVideos(featuredRes.status === 'fulfilled' ? featuredRes.value : []);
+  }, []);
 
   const loadFeatured = useCallback(async () => {
     setFeaturedState((prev) => ({ ...prev, loading: true, error: null }));
@@ -92,7 +119,7 @@ export default function Home() {
     setGalleryState((prev) => ({ ...prev, loading: true, error: null }));
     try {
       const items = await getGalleryItems();
-      setGalleryState({ data: items, loading: false, error: null });
+      setGalleryState({ data: sortGalleryNewestFirst(items), loading: false, error: null });
     } catch (err) {
       setGalleryState({
         data: [],
@@ -117,14 +144,15 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
+    void loadHomepageMedia();
     void loadFeatured();
     void loadUpcoming();
     void loadGallery();
     void loadTestimonials();
-  }, [loadFeatured, loadUpcoming, loadGallery, loadTestimonials]);
+  }, [loadHomepageMedia, loadFeatured, loadUpcoming, loadGallery, loadTestimonials]);
 
   const featured = featuredState.data;
-  const featuredVideoUrl = resolveMediaUrl(featured?.video_url);
+  const featuredEventVideoUrl = resolveMediaUrl(featured?.video_url);
   const featuredImageUrl = featured
     ? resolveMediaUrl(featured.banner_url) ||
       resolveMediaUrl(featured.poster_url) ||
@@ -143,20 +171,57 @@ export default function Home() {
     return total;
   }, [featured, upcomingState.data]);
 
-  // Build hero slides from real backend gallery/event imagery when available
-  const heroBackendSlides: HeroMediaSlide[] = useMemo(() => {
-    const collected: HeroMediaSlide[] = [];
-    if (featuredImageUrl && featured) {
-      collected.push({ src: featuredImageUrl, alt: featured.title });
-    }
-    for (const item of galleryState.data.slice(0, 5)) {
+  // Hero video strictly from /api/homepage/videos/?placement=hero
+  const activeHeroVideo = useMemo(
+    () =>
+      heroVideos.find((v) => Boolean(resolveMediaUrl(v.video_url || v.video))) ?? null,
+    [heroVideos]
+  );
+  const heroVideoUrl = resolveMediaUrl(
+    activeHeroVideo?.video_url || activeHeroVideo?.video
+  );
+  const heroVideoPosterUrl = resolveMediaUrl(
+    activeHeroVideo?.poster_url ||
+      activeHeroVideo?.poster ||
+      activeHeroVideo?.thumbnail_url
+  );
+
+  // Latest 3 real images from /api/gallery/gallery/ sorted by uploaded_at newest first
+  const heroGallerySlides: HeroMediaSlide[] = useMemo(() => {
+    const slides: HeroMediaSlide[] = [];
+    for (const item of galleryState.data) {
       const src = resolveMediaUrl(item.image);
       if (src) {
-        collected.push({ src, alt: item.title });
+        slides.push({ src, alt: item.title });
       }
+      if (slides.length >= 3) break;
     }
-    return collected;
-  }, [featured, featuredImageUrl, galleryState.data]);
+    return slides;
+  }, [galleryState.data]);
+
+  // Featured video slides from /api/homepage/videos/?placement=featured (up to 2)
+  const featuredVideoSlides: FeaturedVideoSlide[] = useMemo(() => {
+    return featuredVideos
+      .map((item) => {
+        const src = resolveMediaUrl(item.video_url || item.video);
+        if (!src) return null;
+        return {
+          id: item.id,
+          src,
+          posterUrl: resolveMediaUrl(
+            item.poster_url || item.poster || item.thumbnail_url
+          ),
+          title: item.title?.trim() || 'Featured Video',
+          description: item.description?.trim() || '',
+          actionLabel:
+            item.action_label || item.cta_label || item.button_text || null,
+          actionUrl:
+            item.action_url || item.cta_url || item.button_url || item.link || null,
+        };
+      })
+      .filter((slide): slide is NonNullable<typeof slide> => slide !== null)
+      .slice(0, 2);
+  }, [featuredVideos]);
 
   const lightboxSlides: LightboxSlide[] = useMemo(
     () =>
@@ -180,21 +245,26 @@ export default function Home() {
 
   return (
     <>
-      {/* 1. CINEMATIC HERO WITH BACKEND VIDEO / KEN BURNS PHOTOGRAPHY */}
+      {/* 1. HERO WITH AUTOMATIC BACKGROUND VIDEO + GALLERY FALLBACK */}
       <HeroSteamShowcase
-        videoUrl={featuredVideoUrl}
-        posterUrl={featuredImageUrl}
-        backendSlides={heroBackendSlides}
+        videoUrl={heroVideoUrl}
+        posterUrl={heroVideoPosterUrl}
+        gallerySlides={heroGallerySlides}
         upcomingEventTitle={upcomingEventTitle}
         participantsTotal={participantsTotal}
       />
 
-      {/* 2. STEAM STORYTELLING (Clean White Visual Presentation) */}
+      {/* 2. FIVE DISCIPLINES. ONE SHARED VISION. (Preserved Unchanged) */}
       <Reveal>
         <SteamStorySection />
       </Reveal>
 
-      {/* 3. FEATURED EVENT (Live Django /api/events/featured/) */}
+      {/* 3. FEATURED VIDEO SLIDES (/api/homepage/videos/?placement=featured, hidden if 0) */}
+      <Reveal>
+        <FeaturedVideoSlidesSection slides={featuredVideoSlides} />
+      </Reveal>
+
+      {/* 4. FEATURED EVENT (Live Django /api/events/featured/) */}
       <section className="border-t border-[#EEEEEE] bg-[#F8F9FA] py-20">
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
           <SectionHeader
@@ -233,9 +303,9 @@ export default function Home() {
               <div className="overflow-hidden rounded-lg border border-[#E8EAED] bg-white">
                 <div className="grid lg:grid-cols-12 items-stretch">
                   <div className="lg:col-span-7 bg-[#F8F9FA]">
-                    {featuredVideoUrl ? (
+                    {featuredEventVideoUrl ? (
                       <video
-                        src={featuredVideoUrl}
+                        src={featuredEventVideoUrl}
                         poster={featuredImageUrl ?? undefined}
                         autoPlay
                         muted
@@ -263,7 +333,8 @@ export default function Home() {
                         {featured.title}
                       </h3>
                       <p className="mt-2 text-xs text-[#5F6368] tabular-nums">
-                        {formatShortDate(featured.event_date)} · {featured.location || 'Location TBA'}
+                        {formatShortDate(featured.event_date)} ·{' '}
+                        {featured.location || 'Location TBA'}
                       </p>
                       <p className="mt-4 line-clamp-3 text-sm sm:text-base text-[#5F6368] leading-relaxed">
                         {featured.description}
@@ -300,7 +371,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 4. UPCOMING EVENTS (Live Django /api/events/upcoming/) */}
+      {/* 5. UPCOMING EVENTS (Live Django /api/events/upcoming/) */}
       <section
         id="upcoming-events"
         className="scroll-mt-20 border-t border-[#EEEEEE] bg-white py-20"
@@ -340,7 +411,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 5. EDITORIAL GALLERY (White House-inspired 2-column cards, /api/gallery/gallery/) */}
+      {/* 6. EDITORIAL GALLERY (/api/gallery/gallery/) */}
       <section className="border-t border-[#EEEEEE] bg-[#F8F9FA] py-20">
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
           <SectionHeader
@@ -391,7 +462,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 6. TESTIMONIALS (Live Django /api/events/testimonials/) */}
+      {/* 7. TESTIMONIALS (Live Django /api/events/testimonials/) */}
       <section className="border-t border-[#EEEEEE] bg-white py-20">
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
           <SectionHeader title="Testimonials" />
@@ -407,7 +478,10 @@ export default function Home() {
                 ))}
               </div>
             ) : testimonialState.error ? (
-              <ErrorBanner message={testimonialState.error} onRetry={loadTestimonials} />
+              <ErrorBanner
+                message={testimonialState.error}
+                onRetry={loadTestimonials}
+              />
             ) : testimonialState.data.length === 0 ? (
               <EmptyStateCard
                 title="No testimonials published yet"

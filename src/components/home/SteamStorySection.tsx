@@ -31,7 +31,7 @@ export function SteamStorySection() {
         <div
           role="tablist"
           aria-label="STEAM Disciplines"
-          className="mt-6 flex items-center gap-6 sm:gap-8 overflow-x-auto border-b border-[#EEEEEE]"
+          className="no-scrollbar mt-6 flex items-center gap-6 sm:gap-8 overflow-x-auto border-b border-[#EEEEEE]"
         >
           {STEAM_PILLARS.map((pillar, idx) => {
             const active = idx === selected;

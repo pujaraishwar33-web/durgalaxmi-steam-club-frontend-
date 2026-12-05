@@ -1,7 +1,7 @@
-import { CheckCircle2, Facebook, Loader2, MapPin } from 'lucide-react';
+import { CheckCircle2, Facebook, Loader2 } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { SITE_INFO } from '../data/siteContent';
+import { CLUB_LOGO_URL, SITE_INFO } from '../data/siteContent';
 import { ApiRequestError } from '../services/api';
 import { submitContact } from '../services/contact';
 import type { FieldErrors } from '../types/api';
@@ -221,11 +221,22 @@ export default function Contact() {
           </form>
 
           <aside className="lg:col-span-5 rounded-lg border border-[#E8EAED] bg-[#F8F9FA] p-6 sm:p-8 space-y-4">
+            <div className="flex items-center gap-3">
+              <img
+                src={CLUB_LOGO_URL}
+                alt={SITE_INFO.clubName}
+                className="h-10 w-10 object-contain shrink-0"
+              />
+              <div className="flex flex-col leading-none">
+                <span className="font-[var(--font-display)] text-[15px] font-extrabold uppercase tracking-[0.06em] text-[#142B45]">
+                  DURGALAXMI
+                </span>
+                <span className="mt-1 text-[10px] font-semibold uppercase tracking-[0.26em] text-[#5F6368]">
+                  STEAM CLUB
+                </span>
+              </div>
+            </div>
             <h2 className="text-base font-bold text-[#142B45]">{SITE_INFO.institution}</h2>
-            <p className="flex items-start gap-2.5 text-sm text-[#5F6368]">
-              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#2563EB]" aria-hidden="true" />
-              <span>{SITE_INFO.location}</span>
-            </p>
             <p className="text-xs text-[#5F6368]">{SITE_INFO.estdDate}</p>
             <div className="flex items-center gap-2.5 pt-2 border-t border-[#E8EAED]">
               <a

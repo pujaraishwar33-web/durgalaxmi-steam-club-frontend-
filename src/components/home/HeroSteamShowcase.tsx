@@ -2,6 +2,7 @@ import { Calendar, Code2, UserPlus } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { STEAM_PILLARS } from '../../data/siteContent';
+import { isSafeHttpUrl } from '../../utils/formatters';
 
 export interface HeroMediaSlide {
   src: string;
@@ -11,163 +12,152 @@ export interface HeroMediaSlide {
 interface HeroSteamShowcaseProps {
   videoUrl?: string | null;
   posterUrl?: string | null;
-  backendSlides?: HeroMediaSlide[];
+  gallerySlides?: HeroMediaSlide[];
   upcomingEventTitle?: string | null;
   participantsTotal?: number;
 }
 
+interface NetworkConnection {
+  saveData?: boolean;
+}
+
+const VIDEO_LOAD_TIMEOUT_MS = 8000;
+
 export function HeroSteamShowcase({
   videoUrl,
   posterUrl,
-  backendSlides = [],
+  gallerySlides = [],
   upcomingEventTitle,
   participantsTotal = 0,
 }: HeroSteamShowcaseProps) {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [videoReady, setVideoReady] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
-  const [failedBackendSources, setFailedBackendSources] = useState<Set<string>>(
+  const [videoTimedOut, setVideoTimedOut] = useState(false);
+  const [failedGallerySources, setFailedGallerySources] = useState<Set<string>>(
     () => new Set()
   );
 
-  // If an API-provided media URL is missing on the host, use the bundled STEAM
-  // imagery instead of leaving the entire hero background blank.
   useEffect(() => {
-    setFailedBackendSources(new Set());
+    setFailedGallerySources(new Set());
     setActiveIndex(0);
-  }, [backendSlides]);
+  }, [gallerySlides]);
 
-  const fallbackSlides = useMemo(
+  useEffect(() => {
+    setVideoReady(false);
+    setVideoFailed(false);
+    setVideoTimedOut(false);
+  }, [videoUrl]);
+
+  const defaultFallbackSlides = useMemo(
     () => STEAM_PILLARS.map((pillar) => ({ src: pillar.image, alt: pillar.alt })),
     []
   );
 
+  // Latest 3 usable Gallery images first; fall back to existing Hero imagery if none are available
   const slides = useMemo(() => {
-    const usableBackendSlides = backendSlides.filter(
-      (slide) => !failedBackendSources.has(slide.src)
-    );
-    return usableBackendSlides.length > 0 ? usableBackendSlides : fallbackSlides;
-  }, [backendSlides, failedBackendSources, fallbackSlides]);
+    const usableGallery = gallerySlides
+      .filter((slide) => !failedGallerySources.has(slide.src))
+      .slice(0, 3);
+    return usableGallery.length > 0 ? usableGallery : defaultFallbackSlides;
+  }, [gallerySlides, failedGallerySources, defaultFallbackSlides]);
+
+  const { prefersReducedMotion, prefersSaveData } = useMemo(() => {
+    if (typeof window === 'undefined') {
+      return { prefersReducedMotion: false, prefersSaveData: false };
+    }
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const nav = navigator as Navigator & { connection?: NetworkConnection };
+    return {
+      prefersReducedMotion: reduced,
+      prefersSaveData: Boolean(nav.connection?.saveData),
+    };
+  }, []);
+
+  const hasValidVideo = isSafeHttpUrl(videoUrl);
+  const shouldAttemptVideo =
+    hasValidVideo &&
+    !videoFailed &&
+    !videoTimedOut &&
+    !prefersSaveData &&
+    !prefersReducedMotion;
+
+  // Fallback to Gallery slideshow if slow connection prevents playback within 8s
+  useEffect(() => {
+    if (!shouldAttemptVideo || videoReady) return;
+
+    const timeoutId = window.setTimeout(() => {
+      setVideoTimedOut(true);
+    }, VIDEO_LOAD_TIMEOUT_MS);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [shouldAttemptVideo, videoReady]);
+
+  // Slowly rotate fallback Gallery slideshow whenever video is not actively playing
+  const isShowingPlayingVideo = shouldAttemptVideo && videoReady;
 
   useEffect(() => {
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced || (videoUrl && !videoFailed)) return;
+    if (prefersReducedMotion || isShowingPlayingVideo || slides.length <= 1) return;
 
     const timer = window.setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % slides.length);
-    }, 4800);
+    }, 5500);
 
     return () => window.clearInterval(timer);
-  }, [slides.length, videoUrl, videoFailed]);
+  }, [prefersReducedMotion, isShowingPlayingVideo, slides.length]);
 
   const activeSlideIndex = activeIndex % slides.length;
-  const activePillarIndex = activeIndex % STEAM_PILLARS.length;
-  const showVideo = Boolean(videoUrl) && !videoFailed;
+  const effectivePoster = posterUrl || slides[0]?.src;
   const membersDisplay = participantsTotal > 40 ? `${participantsTotal}+` : '40+';
 
   return (
-    <section className="relative flex min-h-[78vh] lg:min-h-screen w-full flex-col justify-between overflow-hidden bg-[#0F172A] text-white">
-      {/* Full-Bleed Background Video or Crossfading Photography */}
+    <section className="relative flex min-h-[78vh] lg:min-h-screen w-full flex-col justify-end overflow-hidden bg-[#0F172A] text-white">
+      {/* Full-Bleed Background Gallery Slideshow (always ready underneath) + Auto-playing Video */}
       <div className="absolute inset-0" aria-hidden="true">
-        {showVideo ? (
+        {slides.map((slide, idx) => (
+          <img
+            key={`${slide.src}-${idx}`}
+            src={slide.src}
+            alt={slide.alt}
+            referrerPolicy="no-referrer"
+            onError={() => {
+              setFailedGallerySources((current) => {
+                const next = new Set(current);
+                next.add(slide.src);
+                return next;
+              });
+            }}
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-out ${
+              idx === activeSlideIndex ? 'opacity-100 animate-ken-burns' : 'opacity-0'
+            }`}
+          />
+        ))}
+
+        {shouldAttemptVideo && (
           <video
             src={videoUrl!}
-            poster={posterUrl ?? slides[0]?.src}
+            poster={effectivePoster}
             autoPlay
             muted
             loop
             playsInline
             preload="metadata"
+            onCanPlay={() => setVideoReady(true)}
+            onPlaying={() => setVideoReady(true)}
             onError={() => setVideoFailed(true)}
-            className="h-full w-full object-cover"
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ease-out ${
+              videoReady ? 'opacity-100' : 'opacity-0'
+            }`}
           />
-        ) : (
-          slides.map((slide, idx) => (
-            <img
-              key={`${slide.src}-${idx}`}
-              src={slide.src}
-              alt={slide.alt}
-              referrerPolicy="no-referrer"
-              onError={() => {
-                setFailedBackendSources((current) => {
-                  const next = new Set(current);
-                  next.add(slide.src);
-                  return next;
-                });
-              }}
-              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-out ${
-                idx === activeSlideIndex ? 'opacity-100 animate-ken-burns' : 'opacity-0'
-              }`}
-            />
-          ))
         )}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0B1324]/55 via-[#0B1324]/25 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#080E1A]/35 via-transparent to-[#080E1A]/45" />
+
+        {/* Measured Scrim for Crisp WCAG Contrast */}
+        <div className="absolute inset-0 bg-[#080E1A]/40" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#080E1A]/40 via-transparent to-[#080E1A]/55" />
       </div>
 
-      {/* Main Centered Hero Storytelling */}
-      <div className="relative z-10 flex flex-1 items-center">
-        <div className="mx-auto w-full max-w-[1280px] px-4 py-16 sm:px-6 lg:px-8 lg:pt-28 lg:pb-12">
-          <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
-            {/* Left: Vertical Distinctive S-T-E-A-M Typography */}
-            <div className="lg:col-span-4 flex items-center gap-6">
-              <div
-                role="tablist"
-                aria-label="STEAM Pillars"
-                className="flex flex-col items-center gap-1 select-none"
-              >
-                {STEAM_PILLARS.map((pillar, idx) => {
-                  const isActive = idx === activePillarIndex;
-                  return (
-                    <button
-                      key={pillar.letter}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      onClick={() => setActiveIndex(idx)}
-                      style={{ color: isActive ? pillar.accent : '#E2E8F0' }}
-                      className={`font-[var(--font-display)] text-5xl sm:text-6xl font-extrabold leading-[0.95] drop-shadow-sm transition-all duration-300 cursor-pointer ${
-                        isActive ? 'scale-105 opacity-100' : 'opacity-65 hover:opacity-95'
-                      }`}
-                    >
-                      {pillar.letter}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="flex flex-col gap-3.5 border-l border-white/30 pl-5">
-                {STEAM_PILLARS.map((pillar, idx) => {
-                  const isActive = idx === activePillarIndex;
-                  return (
-                    <button
-                      key={pillar.title}
-                      type="button"
-                      onClick={() => setActiveIndex(idx)}
-                      className={`text-left font-[var(--font-display)] text-lg sm:text-xl font-bold tracking-tight drop-shadow-sm transition-all duration-200 cursor-pointer ${
-                        isActive ? 'text-white translate-x-1' : 'text-white/75 hover:text-white'
-                      }`}
-                    >
-                      {pillar.title}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Right: Clean Keynote Statement */}
-            <div className="lg:col-span-8">
-              <h1 className="max-w-3xl text-4xl sm:text-6xl lg:text-[4.25rem] font-extrabold tracking-tight text-white leading-[1.05] drop-shadow-sm">
-                Curiosity Creates the Future.
-              </h1>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Bottom Desktop & Large-Screen Compact Frosted-White Buttons */}
-      <div className="relative z-10 hidden lg:flex items-center justify-center gap-3.5 px-8 pb-7">
+      {/* Bottom Centered Compact Frosted-White Buttons */}
+      <div className="relative z-10 flex flex-wrap items-center justify-center gap-3.5 px-4 sm:px-8 pb-7">
         <Link
           to="/team"
           className="group inline-flex items-center gap-3 rounded-full border border-white/45 bg-white/20 px-5 py-2 text-white backdrop-blur-md shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/95 hover:text-[#142B45] shrink-0"

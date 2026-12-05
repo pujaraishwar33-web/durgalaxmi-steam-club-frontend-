@@ -1,11 +1,19 @@
 import { useEffect, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
+import { resolveStaticRouteTitle } from '../../hooks/useDocumentTitle';
 import { BackToTop } from '../common/BackToTop';
 import { Navbar } from '../navigation/Navbar';
 import { Footer } from './Footer';
 
 export function Layout({ children }: { children: ReactNode }) {
   const { pathname, hash } = useLocation();
+
+  useEffect(() => {
+    const title = resolveStaticRouteTitle(pathname);
+    if (title) {
+      document.title = title;
+    }
+  }, [pathname]);
 
   useEffect(() => {
     if (hash) {

@@ -35,12 +35,14 @@ interface ErrorBannerProps {
   title?: string;
   message: string;
   onRetry?: () => void;
+  retryLabel?: string;
 }
 
 export function ErrorBanner({
   title = 'Unable to load live club records',
   message,
   onRetry,
+  retryLabel = 'Retry Request',
 }: ErrorBannerProps) {
   return (
     <div
@@ -61,7 +63,7 @@ export function ErrorBanner({
           className="inline-flex items-center justify-center gap-2 rounded-full border border-[#142B45]/15 bg-white px-4 py-2 text-xs font-semibold text-[#142B45] hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >
           <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-          Retry Request
+          {retryLabel}
         </button>
       )}
     </div>

@@ -96,3 +96,25 @@ export interface NewsArticle {
   created_at: string;
   updated_at: string;
 }
+
+export interface HomepageVideo {
+  id: number | string;
+  placement?: 'hero' | 'featured' | string;
+  title?: string;
+  description?: string;
+  video?: string | null;
+  video_url?: string | null;
+  poster?: string | null;
+  poster_url?: string | null;
+  thumbnail_url?: string | null;
+  action_label?: string | null;
+  action_url?: string | null;
+  cta_label?: string | null;
+  cta_url?: string | null;
+  button_text?: string | null;
+  button_url?: string | null;
+  link?: string | null;
+  active?: boolean;
+  display_order?: number;
+  created_at?: string;
+}

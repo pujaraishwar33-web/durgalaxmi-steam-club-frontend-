@@ -1,10 +1,12 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Manrope", system-ui, -apple-system, sans-serif;
-  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-serif: "Playfair Display", Georgia, serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-primary: "Times New Roman", Times, Georgia, serif;
+  --font-digest: "Times New Roman", Times, Georgia, serif;
+  --font-display: var(--font-primary);
+  --font-sans: var(--font-primary);
+  --font-serif: var(--font-primary);
+  --font-mono: var(--font-primary);
 
   --color-navy-950: #080E1A;
   --color-navy-900: #142B45;
@@ -16,17 +18,78 @@
 
 @layer base {
   html {
-    font-family: var(--font-sans);
+    font-family: var(--font-primary);
     color: #142B45;
     background-color: #FFFFFF;
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
-  h1, h2, h3, h4, h5, h6 {
+  body {
+    font-family: var(--font-primary);
+    line-height: 1.6;
+  }
+
+  main,
+  footer,
+  article,
+  button,
+  input,
+  textarea,
+  select,
+  label {
+    font-family: inherit;
+  }
+
+  main,
+  footer {
+    --text-xs: 0.875rem;
+    --text-xs--line-height: 1.5;
+    --text-sm: 1rem;
+    --text-sm--line-height: 1.6;
+    --text-base: 1.125rem;
+    --text-base--line-height: 1.68;
+    --text-lg: 1.25rem;
+    --text-lg--line-height: 1.55;
+    --text-xl: 1.4375rem;
+    --text-xl--line-height: 1.45;
+    font-size: 1.0625rem;
+    -webkit-font-smoothing: auto;
+    -moz-osx-font-smoothing: auto;
+  }
+
+  /* Keep the top Navbar font unchanged */
+  #root > div > header {
+    line-height: 1.5;
+  }
+
+  #root > div > header,
+  #root > div > header nav,
+  #root > div > header button,
+  #root > div > header a,
+  #root > div > header span {
+    --font-display: "DM Sans", "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-sans: "DM Sans", "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: var(--font-sans);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     font-family: var(--font-display);
+    letter-spacing: -0.01em;
     text-wrap: balance;
+  }
+
+  p,
+  li,
+  blockquote {
+    text-wrap: pretty;
   }
 
   :focus-visible {
@@ -35,10 +98,62 @@
   }
 }
 
+/* Boost visibility of muted Times New Roman body & metadata text on light surfaces */
+main .text-\[\#5F6368\],
+main .text-\[\#667085\],
+main .text-\[\#64748B\],
+footer .text-\[\#5F6368\],
+footer .text-\[\#667085\],
+footer .text-\[\#64748B\] {
+  color: #374151;
+}
+
+main .text-\[\#475467\],
+footer .text-\[\#475467\] {
+  color: #1F2937;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+@media (max-width: 767px), (hover: none) and (pointer: coarse) {
+  html,
+  body {
+    overflow-x: clip;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  html,
+  body,
+  *,
+  *::before,
+  *::after {
+    -ms-overflow-style: none !important;
+    scrollbar-width: none !important;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar,
+  *::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    background: transparent !important;
+  }
+}
+
 @keyframes pageFadeIn {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -67,7 +182,7 @@
 }
 
 .animate-page-enter {
-  animation: pageFadeIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: pageFadeIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-fade-up {

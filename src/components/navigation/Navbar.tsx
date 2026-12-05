@@ -64,8 +64,8 @@ export function Navbar() {
           <img
             src={CLUB_LOGO_URL}
             alt="Durgalaxmi STEAM Club"
-            className={`h-9 w-9 object-contain shrink-0 rounded-full transition-colors duration-200 ${
-              isTransparentDesktop ? 'lg:bg-white/95 lg:p-0.5' : ''
+            className={`h-9 w-9 object-contain shrink-0 rounded-full transition-all duration-200 ${
+              isTransparentDesktop ? 'lg:drop-shadow-sm' : ''
             }`}
           />
           <div className="flex flex-col leading-none">
