@@ -1,6 +1,6 @@
 import { Facebook, Github, Globe, Instagram, Linkedin, Mail } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
-import type { AdvisoryMember, ExecutiveMember, MemberSocialLinks } from '../../data/teamData';
+import type { TeamMember, TeamSocialLinks } from '../../types/api';
 import { resolveMediaUrl } from '../../services/api';
 
 function getInitials(fullName: string): string {
@@ -26,43 +26,25 @@ interface SocialEntry {
   external: boolean;
 }
 
-function MemberSocialRow({ name, links }: { name: string; links?: MemberSocialLinks }) {
+function MemberSocialRow({ name, links }: { name: string; links?: TeamSocialLinks }) {
   if (!links) return null;
 
   const candidates: Array<SocialEntry | null> = [
-    links.facebook
-      ? {
-          key: 'facebook',
-          href: links.facebook,
-          label: `${name} on Facebook`,
-          icon: <Facebook className="h-4 w-4" aria-hidden="true" />,
-          external: true,
-        }
-      : null,
-    links.tiktok
-      ? {
-          key: 'tiktok',
-          href: links.tiktok,
-          label: `${name} on TikTok`,
-          icon: <TikTokIcon className="h-4 w-4" />,
-          external: true,
-        }
-      : null,
     links.linkedin
       ? {
           key: 'linkedin',
           href: links.linkedin,
           label: `${name} on LinkedIn`,
-          icon: <Linkedin className="h-4 w-4" aria-hidden="true" />,
+          icon: <Linkedin className="h-3.5 w-3.5" aria-hidden="true" />,
           external: true,
         }
       : null,
-    links.github
+    links.facebook
       ? {
-          key: 'github',
-          href: links.github,
-          label: `${name} on GitHub`,
-          icon: <Github className="h-4 w-4" aria-hidden="true" />,
+          key: 'facebook',
+          href: links.facebook,
+          label: `${name} on Facebook`,
+          icon: <Facebook className="h-3.5 w-3.5" aria-hidden="true" />,
           external: true,
         }
       : null,
@@ -71,7 +53,25 @@ function MemberSocialRow({ name, links }: { name: string; links?: MemberSocialLi
           key: 'instagram',
           href: links.instagram,
           label: `${name} on Instagram`,
-          icon: <Instagram className="h-4 w-4" aria-hidden="true" />,
+          icon: <Instagram className="h-3.5 w-3.5" aria-hidden="true" />,
+          external: true,
+        }
+      : null,
+    links.github
+      ? {
+          key: 'github',
+          href: links.github,
+          label: `${name} on GitHub`,
+          icon: <Github className="h-3.5 w-3.5" aria-hidden="true" />,
+          external: true,
+        }
+      : null,
+    links.tiktok
+      ? {
+          key: 'tiktok',
+          href: links.tiktok,
+          label: `${name} on TikTok`,
+          icon: <TikTokIcon className="h-3.5 w-3.5" />,
           external: true,
         }
       : null,
@@ -80,7 +80,7 @@ function MemberSocialRow({ name, links }: { name: string; links?: MemberSocialLi
           key: 'website',
           href: links.website,
           label: `${name} website`,
-          icon: <Globe className="h-4 w-4" aria-hidden="true" />,
+          icon: <Globe className="h-3.5 w-3.5" aria-hidden="true" />,
           external: true,
         }
       : null,
@@ -89,18 +89,17 @@ function MemberSocialRow({ name, links }: { name: string; links?: MemberSocialLi
           key: 'email',
           href: links.email.startsWith('mailto:') ? links.email : `mailto:${links.email}`,
           label: `Email ${name}`,
-          icon: <Mail className="h-4 w-4" aria-hidden="true" />,
+          icon: <Mail className="h-3.5 w-3.5" aria-hidden="true" />,
           external: false,
         }
       : null,
   ];
 
   const entries = candidates.filter((item): item is SocialEntry => item !== null);
-
   if (entries.length === 0) return null;
 
   return (
-    <div className="mt-5 flex flex-wrap items-center justify-center gap-2 pt-4 border-t border-[#E8EAED] w-full">
+    <div className="mt-3.5 flex flex-wrap items-center gap-2">
       {entries.map((item) => (
         <a
           key={item.key}
@@ -108,7 +107,7 @@ function MemberSocialRow({ name, links }: { name: string; links?: MemberSocialLi
           aria-label={item.label}
           target={item.external ? '_blank' : undefined}
           rel={item.external ? 'noopener noreferrer' : undefined}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E8EAED] bg-white text-[#5F6368] hover:border-[#2563EB]/30 hover:text-[#2563EB] transition-colors"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-[#142B45] hover:bg-white hover:text-[#142B45] transition-colors"
         >
           {item.icon}
         </a>
@@ -117,84 +116,120 @@ function MemberSocialRow({ name, links }: { name: string; links?: MemberSocialLi
   );
 }
 
-export function ExecutiveMemberCard({ member }: { member: ExecutiveMember }) {
+export function ExecutiveMemberCard({ member }: { member: TeamMember }) {
   const [imgFailed, setImgFailed] = useState(false);
-  const photo = !imgFailed ? resolveMediaUrl(member.photoUrl) : null;
+  const photo = !imgFailed ? resolveMediaUrl(member.photo_url) : null;
+  const roleLabel = member.position?.trim() || member.designation?.trim();
+  const introText = member.introduction?.trim();
 
   return (
-    <article className="group flex flex-col items-center text-center rounded-2xl border border-[#E8EAED] bg-[#FAFBFD] px-6 py-8 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:bg-white hover:border-[#CBD5E1] hover:shadow-sm">
-      {photo ? (
-        <img
-          src={photo}
-          alt={member.fullName}
-          referrerPolicy="no-referrer"
-          onError={() => setImgFailed(true)}
-          className="h-24 w-24 rounded-full object-cover ring-4 ring-white shadow-xs transition-transform duration-300 group-hover:scale-105"
-        />
-      ) : (
-        <div
-          aria-hidden="true"
-          className="flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-[#142B45] to-[#1D3A5C] text-xl font-bold tracking-wider text-white ring-4 ring-white shadow-xs transition-transform duration-300 group-hover:scale-105"
-        >
-          {getInitials(member.fullName)}
-        </div>
-      )}
+    <article className="group flex flex-col text-left">
+      <div className="aspect-[4/4.6] w-full overflow-hidden rounded-xl bg-[#F1F5F9]">
+        {photo ? (
+          <img
+            src={photo}
+            alt={member.full_name}
+            referrerPolicy="no-referrer"
+            loading="lazy"
+            onError={() => setImgFailed(true)}
+            className="h-full w-full object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+          />
+        ) : (
+          <div
+            aria-hidden="true"
+            className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#142B45] to-[#1D3A5C] text-3xl font-bold tracking-wider text-white"
+          >
+            {getInitials(member.full_name)}
+          </div>
+        )}
+      </div>
 
-      <h3 className="mt-5 text-lg font-bold tracking-tight text-[#142B45]">
-        {member.fullName}
+      <h3 className="mt-3.5 text-[17px] font-bold tracking-tight text-[#142B45] leading-snug [overflow-wrap:anywhere]">
+        {member.full_name}
       </h3>
 
-      <p className="mt-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#2563EB]">
-        {member.position}
-      </p>
-
-      {member.introduction && (
-        <p className="mt-3 text-sm leading-relaxed text-[#5F6368] max-w-xs">
-          {member.introduction}
+      {roleLabel && (
+        <p className="mt-0.5 text-[13.5px] font-medium text-[#475569] leading-snug [overflow-wrap:anywhere]">
+          {roleLabel}
         </p>
       )}
 
-      <MemberSocialRow name={member.fullName} links={member.socialLinks} />
+      {introText && (
+        <p className="mt-0.5 text-xs text-[#64748B] leading-relaxed line-clamp-2 [overflow-wrap:anywhere]">
+          {introText}
+        </p>
+      )}
+
+      <MemberSocialRow name={member.full_name} links={member.social_links} />
     </article>
   );
 }
 
-export function AdvisoryMemberCard({ member }: { member: AdvisoryMember }) {
+export function AdvisoryMemberCard({ member }: { member: TeamMember }) {
   const [imgFailed, setImgFailed] = useState(false);
-  const photo = !imgFailed ? resolveMediaUrl(member.photoUrl) : null;
+  const photo = !imgFailed ? resolveMediaUrl(member.photo_url) : null;
+  const roleLabel = member.designation?.trim() || member.position?.trim();
+  const bioText = member.biography?.trim() || member.introduction?.trim();
 
   return (
-    <article className="group flex flex-col sm:flex-row sm:items-start gap-6 rounded-2xl border border-[#E2DDD3] bg-white p-6 sm:p-7 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-[#C9BEA6] hover:shadow-sm">
-      {photo ? (
-        <img
-          src={photo}
-          alt={member.fullName}
-          referrerPolicy="no-referrer"
-          onError={() => setImgFailed(true)}
-          className="h-24 w-24 sm:h-28 sm:w-28 shrink-0 rounded-xl object-cover border border-[#E5B34B]/40 bg-[#FAF8F4] transition-transform duration-300 group-hover:scale-[1.03]"
-        />
-      ) : (
-        <div
-          aria-hidden="true"
-          className="flex h-24 w-24 sm:h-28 sm:w-28 shrink-0 items-center justify-center rounded-xl border border-[#E5B34B]/40 bg-[#142B45] font-[var(--font-serif)] text-2xl font-medium tracking-wide text-[#F3D78D] transition-transform duration-300 group-hover:scale-[1.03]"
-        >
-          {getInitials(member.fullName)}
-        </div>
-      )}
-
-      <div className="min-w-0 flex-1">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#8A6112]">
-          {member.designation}
-        </p>
-        <h3 className="mt-1.5 font-[var(--font-serif)] text-xl sm:text-2xl font-medium tracking-tight text-[#142B45]">
-          {member.fullName}
-        </h3>
-        {member.biography && (
-          <p className="mt-2.5 text-sm leading-relaxed text-[#5F6368]">
-            {member.biography}
-          </p>
+    <article className="group flex flex-col text-left">
+      <div className="aspect-[4/4.6] w-full overflow-hidden rounded-xl bg-[#EDE8DD] ring-1 ring-[#DFD7C8]">
+        {photo ? (
+          <img
+            src={photo}
+            alt={member.full_name}
+            referrerPolicy="no-referrer"
+            loading="lazy"
+            onError={() => setImgFailed(true)}
+            className="h-full w-full object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+          />
+        ) : (
+          <div
+            aria-hidden="true"
+            className="flex h-full w-full items-center justify-center bg-[#142B45] font-[var(--font-serif)] text-3xl font-medium tracking-wide text-[#F3D78D]"
+          >
+            {getInitials(member.full_name)}
+          </div>
         )}
       </div>
+
+      <h3 className="mt-3.5 font-[var(--font-serif)] text-[19px] font-medium tracking-tight text-[#142B45] leading-snug [overflow-wrap:anywhere]">
+        {member.full_name}
+      </h3>
+
+      {roleLabel && (
+        <p className="mt-0.5 text-[13.5px] font-semibold text-[#8A6112] leading-snug [overflow-wrap:anywhere]">
+          {roleLabel}
+        </p>
+      )}
+
+      {bioText && (
+        <p className="mt-1 text-xs text-[#5F6368] leading-relaxed line-clamp-3 [overflow-wrap:anywhere]">
+          {bioText}
+        </p>
+      )}
+
+      <MemberSocialRow name={member.full_name} links={member.social_links} />
     </article>
+  );
+}
+
+export function TeamGridSkeleton({ count = 5 }: { count?: number }) {
+  return (
+    <div className="grid gap-x-6 gap-y-10 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+      {Array.from({ length: count }).map((_, i) => (
+        <div key={i} className="animate-pulse">
+          <div className="aspect-[4/4.6] w-full rounded-xl bg-slate-200/75" />
+          <div className="mt-3.5 h-5 w-3/4 rounded bg-slate-200" />
+          <div className="mt-1.5 h-3.5 w-1/2 rounded bg-slate-100" />
+          <div className="mt-1 h-3 w-2/3 rounded bg-slate-100" />
+          <div className="mt-3.5 flex items-center gap-2">
+            {[0, 1, 2, 3].map((circle) => (
+              <div key={circle} className="h-8 w-8 rounded-full bg-slate-100" />
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
   );
 }
