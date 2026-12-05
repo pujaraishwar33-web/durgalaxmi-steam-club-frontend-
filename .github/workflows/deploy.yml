@@ -18,7 +18,7 @@ jobs:
   build-and-deploy:
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry_2.outputs.page_url || steps.deployment_retry_3.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -45,6 +45,35 @@ jobs:
         with:
           path: ./dist
 
-      - name: Deploy
+      # Retry only the publishing action. Do not rebuild or upload the artifact again:
+      # repeating the upload in the same workflow run creates duplicate github-pages artifacts.
+      - name: Deploy (attempt 1)
         id: deployment
         uses: actions/deploy-pages@v4
+        continue-on-error: true
+
+      - name: Wait before first retry
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 10
+
+      - name: Deploy (attempt 2)
+        id: deployment_retry_2
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+
+      - name: Wait before second retry
+        if: steps.deployment.outcome == 'failure' && steps.deployment_retry_2.outcome == 'failure'
+        run: sleep 20
+
+      - name: Deploy (attempt 3)
+        id: deployment_retry_3
+        if: steps.deployment.outcome == 'failure' && steps.deployment_retry_2.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+
+      - name: Fail if all deployment attempts failed
+        if: steps.deployment.outcome == 'failure' && steps.deployment_retry_2.outcome == 'failure' && steps.deployment_retry_3.outcome == 'failure'
+        run: |
+          echo "::error::GitHub Pages failed after three deploy attempts. The build and artifact upload succeeded; check GitHub Pages status or deployment diagnostics."
+          exit 1
