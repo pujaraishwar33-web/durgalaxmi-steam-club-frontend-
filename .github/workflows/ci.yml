@@ -19,5 +19,5 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Build
+      - name: Build frontend application
         run: npm run build
