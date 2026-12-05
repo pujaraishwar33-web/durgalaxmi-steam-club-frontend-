@@ -4,23 +4,23 @@ import { Link } from 'react-router-dom';
 import { MediaFrame } from '../components/common/MediaFrame';
 import { EmptyStateCard, ErrorBanner } from '../components/common/StateFeedback';
 import { resolveMediaUrl } from '../services/api';
-import { getEvents } from '../services/events';
-import type { EventItem } from '../types/api';
+import { getNews } from '../services/news';
+import type { NewsArticle } from '../types/api';
 import { formatEventDate, formatShortDate } from '../utils/formatters';
 
 type NewsFilter = 'all' | 'featured' | 'outcomes';
 
-function getEventMedia(item: EventItem): string | null {
-  return (
-    resolveMediaUrl(item.banner_url) ||
-    resolveMediaUrl(item.poster_url) ||
-    resolveMediaUrl(item.gallery?.[0]?.image_url) ||
-    resolveMediaUrl(item.gallery?.[0]?.image)
-  );
+function getNewsMedia(item: NewsArticle): string | null {
+  return resolveMediaUrl(item.cover_image_url);
+}
+
+function getNewsSummary(item: NewsArticle): string {
+  const text = item.summary?.trim() || item.content?.trim() || '';
+  return text.length > 260 ? `${text.slice(0, 257).trimEnd()}…` : text;
 }
 
 export default function News() {
-  const [items, setItems] = useState<EventItem[]>([]);
+  const [items, setItems] = useState<NewsArticle[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<NewsFilter>('all');
@@ -30,10 +30,10 @@ export default function News() {
     setLoading(true);
     setError(null);
     try {
-      const data = await getEvents();
+      const data = await getNews();
       const sorted = [...data].sort((a, b) => {
         if (a.featured !== b.featured) return a.featured ? -1 : 1;
-        return new Date(b.event_date).getTime() - new Date(a.event_date).getTime();
+        return new Date(b.published_at).getTime() - new Date(a.published_at).getTime();
       });
       setItems(sorted);
     } catch (err) {
@@ -53,15 +53,16 @@ export default function News() {
   const filteredItems = useMemo(() => {
     const q = query.trim().toLowerCase();
     return items.filter((item) => {
+      const category = item.category.toLowerCase();
       if (filter === 'featured' && !item.featured) return false;
-      if (filter === 'outcomes' && !item.achievements?.trim() && !item.is_past) return false;
+      if (filter === 'outcomes' && !['achievement', 'project'].some((value) => category.includes(value))) return false;
       if (!q) return true;
       return (
         item.title.toLowerCase().includes(q) ||
-        item.description.toLowerCase().includes(q) ||
-        (item.achievements || '').toLowerCase().includes(q) ||
-        item.category.toLowerCase().includes(q) ||
-        item.location.toLowerCase().includes(q)
+        item.summary.toLowerCase().includes(q) ||
+        item.content.toLowerCase().includes(q) ||
+        category.includes(q) ||
+        item.source_name.toLowerCase().includes(q)
       );
     });
   }, [items, filter, query]);
@@ -73,7 +74,6 @@ export default function News() {
   return (
     <section className="bg-white pt-6 pb-16 sm:pt-8 sm:pb-24">
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
-        {/* NASA-Style Editorial Newsroom Masthead */}
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl">
             <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#0B0D12]">
@@ -93,7 +93,6 @@ export default function News() {
           </Link>
         </div>
 
-        {/* Hairline Filter & Search Rule */}
         <div className="mt-7 flex flex-col gap-4 border-y border-[#0B0D12]/15 py-4 md:flex-row md:items-center md:justify-between">
           <div role="group" aria-label="Filter news releases" className="flex flex-wrap items-center gap-2">
             {(
@@ -134,7 +133,6 @@ export default function News() {
           </div>
         </div>
 
-        {/* Editorial Content */}
         <div className="mt-10">
           {loading ? (
             <div className="space-y-10 animate-pulse">
@@ -161,7 +159,7 @@ export default function News() {
           ) : !leadStory ? (
             <EmptyStateCard
               title="No news releases published yet"
-              description="Official announcements and program reports from the Django backend will appear here."
+              description="Official announcements and program reports published through Django Admin will appear here."
               action={
                 (query || filter !== 'all') && (
                   <button
@@ -180,15 +178,14 @@ export default function News() {
             />
           ) : (
             <div className="space-y-14">
-              {/* 1. NASA-Style Lead Release */}
               <article className="grid gap-8 lg:grid-cols-12 lg:items-center border-b border-[#E5E7EB] pb-12">
                 <Link
-                  to={`/events/${leadStory.id}`}
+                  to={`/news/${leadStory.slug}`}
                   className="group lg:col-span-7 block overflow-hidden bg-[#0F172A]"
                 >
                   <MediaFrame
-                    src={getEventMedia(leadStory)}
-                    alt={leadStory.title}
+                    src={getNewsMedia(leadStory)}
+                    alt={leadStory.image_alt || leadStory.title}
                     aspectClassName="aspect-[16/10]"
                     className="border-0 rounded-none"
                     imgClassName="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
@@ -204,25 +201,22 @@ export default function News() {
                   </div>
 
                   <h2 className="mt-3 text-2xl sm:text-3xl lg:text-[2.15rem] font-extrabold tracking-tight text-[#0B0D12] leading-[1.14]">
-                    <Link
-                      to={`/events/${leadStory.id}`}
-                      className="hover:text-[#105BD8] transition-colors"
-                    >
+                    <Link to={`/news/${leadStory.slug}`} className="hover:text-[#105BD8] transition-colors">
                       {leadStory.title}
                     </Link>
                   </h2>
 
                   <p className="mt-3 font-[var(--font-mono)] text-xs text-[#667085] tabular-nums">
-                    {formatEventDate(leadStory.event_date)} · {leadStory.location || 'Campus'}
+                    {formatEventDate(leadStory.published_at)} · {leadStory.source_name || 'Durgalaxmi STEAM Club'}
                   </p>
 
                   <p className="mt-4 line-clamp-4 text-sm sm:text-base text-[#475467] leading-relaxed">
-                    {leadStory.achievements || leadStory.description}
+                    {getNewsSummary(leadStory)}
                   </p>
 
                   <div className="mt-6">
                     <Link
-                      to={`/events/${leadStory.id}`}
+                      to={`/news/${leadStory.slug}`}
                       className="inline-flex items-center gap-2 rounded-full bg-[#0B0D12] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#105BD8]"
                     >
                       Read Release
@@ -232,7 +226,6 @@ export default function News() {
                 </div>
               </article>
 
-              {/* 2. Top Stories 3-Column Sharp Grid */}
               {secondaryStories.length > 0 && (
                 <div className="border-b border-[#E5E7EB] pb-12">
                   <h2 className="font-[var(--font-mono)] text-xs font-semibold uppercase tracking-[0.18em] text-[#475467]">
@@ -241,13 +234,10 @@ export default function News() {
                   <div className="mt-6 grid gap-8 md:grid-cols-3">
                     {secondaryStories.map((story) => (
                       <article key={story.id} className="group flex flex-col">
-                        <Link
-                          to={`/events/${story.id}`}
-                          className="block overflow-hidden bg-[#0F172A]"
-                        >
+                        <Link to={`/news/${story.slug}`} className="block overflow-hidden bg-[#0F172A]">
                           <MediaFrame
-                            src={getEventMedia(story)}
-                            alt={story.title}
+                            src={getNewsMedia(story)}
+                            alt={story.image_alt || story.title}
                             aspectClassName="aspect-[16/9]"
                             className="border-0 rounded-none"
                             imgClassName="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
@@ -257,24 +247,21 @@ export default function News() {
                         <div className="mt-4 flex items-center gap-2 font-[var(--font-mono)] text-[11px] font-medium uppercase tracking-wider text-[#667085] tabular-nums">
                           <span className="text-[#105BD8] font-semibold">{story.category}</span>
                           <span aria-hidden="true">·</span>
-                          <span>{formatShortDate(story.event_date)}</span>
+                          <span>{formatShortDate(story.published_at)}</span>
                         </div>
                         <h3 className="mt-2 text-lg font-extrabold text-[#0B0D12] leading-snug group-hover:text-[#105BD8] transition-colors">
-                          <Link to={`/events/${story.id}`}>{story.title}</Link>
+                          <Link to={`/news/${story.slug}`}>{story.title}</Link>
                         </h3>
                         <p className="mt-2 line-clamp-2 text-sm text-[#475467] leading-relaxed">
-                          {story.achievements || story.description}
+                          {getNewsSummary(story)}
                         </p>
                         <div className="mt-auto pt-4">
                           <Link
-                            to={`/events/${story.id}`}
+                            to={`/news/${story.slug}`}
                             className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0B0D12] hover:text-[#105BD8] transition-colors"
                           >
                             Read Release
-                            <ArrowRight
-                              className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
-                              aria-hidden="true"
-                            />
+                            <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
                           </Link>
                         </div>
                       </article>
@@ -283,7 +270,6 @@ export default function News() {
                 </div>
               )}
 
-              {/* 3. Chronological Releases Feed */}
               {dispatchFeed.length > 0 && (
                 <div>
                   <h2 className="font-[var(--font-mono)] text-xs font-semibold uppercase tracking-[0.18em] text-[#475467]">
@@ -291,43 +277,37 @@ export default function News() {
                   </h2>
                   <div className="mt-4 divide-y divide-[#E5E7EB]">
                     {dispatchFeed.map((story) => (
-                      <article
-                        key={story.id}
-                        className="group grid gap-5 py-7 lg:grid-cols-12 lg:items-center"
-                      >
+                      <article key={story.id} className="group grid gap-5 py-7 lg:grid-cols-12 lg:items-center">
                         <div className="lg:col-span-3 space-y-1 font-[var(--font-mono)] text-xs text-[#667085] tabular-nums">
                           <div className="font-semibold uppercase tracking-wider text-[#105BD8]">
                             {story.category}
                           </div>
-                          <div>{formatEventDate(story.event_date)}</div>
+                          <div>{formatEventDate(story.published_at)}</div>
                         </div>
 
                         <div className="lg:col-span-6">
                           <h3 className="text-xl font-extrabold text-[#0B0D12] leading-snug group-hover:text-[#105BD8] transition-colors">
-                            <Link to={`/events/${story.id}`}>{story.title}</Link>
+                            <Link to={`/news/${story.slug}`}>{story.title}</Link>
                           </h3>
                           <p className="mt-2 line-clamp-2 text-sm text-[#475467] leading-relaxed">
-                            {story.achievements || story.description}
+                            {getNewsSummary(story)}
                           </p>
                           <Link
-                            to={`/events/${story.id}`}
+                            to={`/news/${story.slug}`}
                             className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0B0D12] hover:text-[#105BD8] transition-colors"
                           >
                             Read Release
-                            <ArrowRight
-                              className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
-                              aria-hidden="true"
-                            />
+                            <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
                           </Link>
                         </div>
 
                         <Link
-                          to={`/events/${story.id}`}
+                          to={`/news/${story.slug}`}
                           className="lg:col-span-3 block overflow-hidden bg-[#0F172A]"
                         >
                           <MediaFrame
-                            src={getEventMedia(story)}
-                            alt={story.title}
+                            src={getNewsMedia(story)}
+                            alt={story.image_alt || story.title}
                             aspectClassName="aspect-[16/10]"
                             className="border-0 rounded-none"
                             imgClassName="object-cover transition-transform duration-500 group-hover:scale-[1.03]"

@@ -78,3 +78,21 @@ export interface ContactResponse extends ContactPayload {
 }
 
 export type FieldErrors = Record<string, string[]>;
+
+
+export interface NewsArticle {
+  id: number;
+  slug: string;
+  title: string;
+  category: string;
+  summary: string;
+  content: string;
+  cover_image_url: string | null;
+  image_alt: string;
+  source_name: string;
+  source_url: string;
+  featured: boolean;
+  published_at: string;
+  created_at: string;
+  updated_at: string;
+}
