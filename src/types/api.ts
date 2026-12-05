@@ -96,3 +96,54 @@ export interface NewsArticle {
   created_at: string;
   updated_at: string;
 }
+
+
+export interface HomePageVideo {
+  id: number;
+  title: string;
+  description: string;
+  placement: 'hero' | 'featured';
+  video_url: string | null;
+  poster_image_url: string | null;
+  button_text: string;
+  button_url: string;
+  display_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export type ProjectStage = 'new' | 'in_progress' | 'completed';
+
+export interface ProjectImage {
+  id: number;
+  image_url: string | null;
+  caption: string;
+  alt_text: string;
+  display_order: number;
+  uploaded_at: string;
+}
+
+export interface Project {
+  id: number;
+  title: string;
+  slug: string;
+  category: string;
+  summary: string;
+  description: string;
+  stage: ProjectStage;
+  cover_image_url: string | null;
+  video_url: string | null;
+  technologies: string;
+  team_members: string;
+  project_lead: string;
+  outcome: string;
+  start_date: string | null;
+  completion_date: string | null;
+  demo_url: string;
+  source_code_url: string;
+  featured: boolean;
+  images: ProjectImage[];
+  display_order: number;
+  created_at: string;
+  updated_at: string;
+}

@@ -14,6 +14,7 @@ import News from './pages/News';
 import NewsDetails from './pages/NewsDetails';
 import NotFound from './pages/NotFound';
 import Projects from './pages/Projects';
+import ProjectDetails from './pages/ProjectDetails';
 import Team from './pages/Team';
 
 export default function App() {
@@ -28,6 +29,7 @@ export default function App() {
           <Route path="/news" element={<News />} />
           <Route path="/news/:slug" element={<NewsDetails />} />
           <Route path="/gallery" element={<Gallery />} />
+          <Route path="/projects/:slug" element={<ProjectDetails />} />
           <Route path="/projects" element={<Projects />} />
           <Route path="/team" element={<Team />} />
           <Route path="/contact" element={<Contact />} />
