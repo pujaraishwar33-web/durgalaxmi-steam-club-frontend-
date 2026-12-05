@@ -2,6 +2,12 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, Navigate, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   Activity,
+  CalendarDays,
+  Images,
+  Users,
+  Newspaper,
+  FolderKanban,
+  MessageSquare,
   ArrowDownToLine,
   ArrowLeft,
   ArrowRight,
