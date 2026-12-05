@@ -14,6 +14,7 @@ import { EventCard } from '../components/events/EventCard';
 import { GalleryCard } from '../components/gallery/GalleryCard';
 import { LightboxModal, type LightboxSlide } from '../components/gallery/LightboxModal';
 import { HeroSteamShowcase, type HeroMediaSlide } from '../components/home/HeroSteamShowcase';
+import { FeaturedVideoSlides } from '../components/home/FeaturedVideoSlides';
 import { SteamStorySection } from '../components/home/SteamStorySection';
 import { resolveMediaUrl } from '../services/api';
 import {
@@ -23,7 +24,8 @@ import {
   getUpcomingEvents,
 } from '../services/events';
 import { getGalleryItems } from '../services/gallery';
-import type { EventItem, GalleryItem, Testimonial } from '../types/api';
+import { getHomePageVideos } from '../services/siteContent';
+import type { EventItem, GalleryItem, HomePageVideo, Testimonial } from '../types/api';
 import { formatShortDate, isSafeHttpUrl } from '../utils/formatters';
 
 interface AsyncState<T> {
@@ -53,6 +55,11 @@ export default function Home() {
     loading: true,
     error: null,
   });
+
+  const [homeVideoState, setHomeVideoState] = useState<{
+    hero: HomePageVideo[];
+    featured: HomePageVideo[];
+  }>({ hero: [], featured: [] });
 
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
@@ -116,15 +123,32 @@ export default function Home() {
     }
   }, []);
 
+  const loadHomeVideos = useCallback(async () => {
+    try {
+      const [hero, featured] = await Promise.all([
+        getHomePageVideos('hero'),
+        getHomePageVideos('featured'),
+      ]);
+      setHomeVideoState({ hero, featured });
+    } catch {
+      // Homepage videos are optional. The hero keeps its photo fallback and
+      // the featured-video section stays hidden when no video data is available.
+      setHomeVideoState({ hero: [], featured: [] });
+    }
+  }, []);
+
   useEffect(() => {
     void loadFeatured();
     void loadUpcoming();
     void loadGallery();
     void loadTestimonials();
-  }, [loadFeatured, loadUpcoming, loadGallery, loadTestimonials]);
+    void loadHomeVideos();
+  }, [loadFeatured, loadUpcoming, loadGallery, loadTestimonials, loadHomeVideos]);
 
   const featured = featuredState.data;
-  const featuredVideoUrl = resolveMediaUrl(featured?.video_url);
+  const heroVideo = homeVideoState.hero[0] ?? null;
+  const heroVideoUrl = resolveMediaUrl(heroVideo?.video_url);
+  const heroPosterUrl = resolveMediaUrl(heroVideo?.poster_image_url);
   const featuredImageUrl = featured
     ? resolveMediaUrl(featured.banner_url) ||
       resolveMediaUrl(featured.poster_url) ||
@@ -182,8 +206,8 @@ export default function Home() {
     <>
       {/* 1. CINEMATIC HERO WITH BACKEND VIDEO / KEN BURNS PHOTOGRAPHY */}
       <HeroSteamShowcase
-        videoUrl={featuredVideoUrl}
-        posterUrl={featuredImageUrl}
+        videoUrl={heroVideoUrl}
+        posterUrl={heroPosterUrl || featuredImageUrl}
         backendSlides={heroBackendSlides}
         upcomingEventTitle={upcomingEventTitle}
         participantsTotal={participantsTotal}
@@ -194,7 +218,10 @@ export default function Home() {
         <SteamStorySection />
       </Reveal>
 
-      {/* 3. FEATURED EVENT (Live Django /api/events/featured/) */}
+      {/* 3. EDITORIAL VIDEO SLIDES (managed in Django Admin) */}
+      <FeaturedVideoSlides videos={homeVideoState.featured} />
+
+      {/* 4. FEATURED EVENT (Live Django /api/events/featured/) */}
       <section className="border-t border-[#EEEEEE] bg-[#F8F9FA] py-20">
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
           <SectionHeader
@@ -300,7 +327,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 4. UPCOMING EVENTS (Live Django /api/events/upcoming/) */}
+      {/* 5. UPCOMING EVENTS (Live Django /api/events/upcoming/) */}
       <section
         id="upcoming-events"
         className="scroll-mt-20 border-t border-[#EEEEEE] bg-white py-20"
@@ -340,7 +367,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 5. EDITORIAL GALLERY (White House-inspired 2-column cards, /api/gallery/gallery/) */}
+      {/* 6. EDITORIAL GALLERY (White House-inspired 2-column cards, /api/gallery/gallery/) */}
       <section className="border-t border-[#EEEEEE] bg-[#F8F9FA] py-20">
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
           <SectionHeader
@@ -391,7 +418,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 6. TESTIMONIALS (Live Django /api/events/testimonials/) */}
+      {/* 7. TESTIMONIALS (Live Django /api/events/testimonials/) */}
       <section className="border-t border-[#EEEEEE] bg-white py-20">
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
           <SectionHeader title="Testimonials" />
