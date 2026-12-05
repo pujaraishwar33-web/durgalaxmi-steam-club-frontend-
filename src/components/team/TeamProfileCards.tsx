@@ -1,10 +1,15 @@
 import { Facebook, Github, Globe, Instagram, Linkedin, Mail } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
-import type { TeamMember, TeamSocialLinks } from '../../types/api';
+import type {
+  AdvisoryMember,
+  ExecutiveMember,
+  MemberSocialLinks,
+} from '../../data/teamData';
 import { resolveMediaUrl } from '../../services/api';
 
-function getInitials(fullName: string): string {
-  const parts = fullName.trim().split(/\s+/).filter(Boolean);
+function getInitials(fullName?: string | null): string {
+  const safeName = (fullName ?? '').trim();
+  const parts = safeName.split(/\s+/).filter(Boolean);
   if (parts.length === 0) return 'DL';
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
@@ -26,7 +31,7 @@ interface SocialEntry {
   external: boolean;
 }
 
-function MemberSocialRow({ name, links }: { name: string; links?: TeamSocialLinks }) {
+function MemberSocialRow({ name, links }: { name: string; links?: MemberSocialLinks }) {
   if (!links) return null;
 
   const candidates: Array<SocialEntry | null> = [
@@ -116,10 +121,11 @@ function MemberSocialRow({ name, links }: { name: string; links?: TeamSocialLink
   );
 }
 
-export function ExecutiveMemberCard({ member }: { member: TeamMember }) {
+export function ExecutiveMemberCard({ member }: { member: ExecutiveMember }) {
   const [imgFailed, setImgFailed] = useState(false);
-  const photo = !imgFailed ? resolveMediaUrl(member.photo_url) : null;
-  const roleLabel = member.position?.trim() || member.designation?.trim();
+  const fullName = member.fullName?.trim() || 'Club Member';
+  const photo = !imgFailed ? resolveMediaUrl(member.photoUrl) : null;
+  const roleLabel = member.position?.trim();
   const introText = member.introduction?.trim();
 
   return (
@@ -128,7 +134,7 @@ export function ExecutiveMemberCard({ member }: { member: TeamMember }) {
         {photo ? (
           <img
             src={photo}
-            alt={member.full_name}
+            alt={fullName}
             referrerPolicy="no-referrer"
             loading="lazy"
             onError={() => setImgFailed(true)}
@@ -139,13 +145,13 @@ export function ExecutiveMemberCard({ member }: { member: TeamMember }) {
             aria-hidden="true"
             className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#142B45] to-[#1D3A5C] text-3xl font-bold tracking-wider text-white"
           >
-            {getInitials(member.full_name)}
+            {getInitials(fullName)}
           </div>
         )}
       </div>
 
       <h3 className="mt-3.5 text-[17px] font-bold tracking-tight text-[#142B45] leading-snug [overflow-wrap:anywhere]">
-        {member.full_name}
+        {fullName}
       </h3>
 
       {roleLabel && (
@@ -160,16 +166,17 @@ export function ExecutiveMemberCard({ member }: { member: TeamMember }) {
         </p>
       )}
 
-      <MemberSocialRow name={member.full_name} links={member.social_links} />
+      <MemberSocialRow name={fullName} links={member.socialLinks} />
     </article>
   );
 }
 
-export function AdvisoryMemberCard({ member }: { member: TeamMember }) {
+export function AdvisoryMemberCard({ member }: { member: AdvisoryMember }) {
   const [imgFailed, setImgFailed] = useState(false);
-  const photo = !imgFailed ? resolveMediaUrl(member.photo_url) : null;
-  const roleLabel = member.designation?.trim() || member.position?.trim();
-  const bioText = member.biography?.trim() || member.introduction?.trim();
+  const fullName = member.fullName?.trim() || 'Advisor';
+  const photo = !imgFailed ? resolveMediaUrl(member.photoUrl) : null;
+  const roleLabel = member.designation?.trim();
+  const bioText = member.biography?.trim();
 
   return (
     <article className="group flex flex-col text-left">
@@ -177,7 +184,7 @@ export function AdvisoryMemberCard({ member }: { member: TeamMember }) {
         {photo ? (
           <img
             src={photo}
-            alt={member.full_name}
+            alt={fullName}
             referrerPolicy="no-referrer"
             loading="lazy"
             onError={() => setImgFailed(true)}
@@ -188,13 +195,13 @@ export function AdvisoryMemberCard({ member }: { member: TeamMember }) {
             aria-hidden="true"
             className="flex h-full w-full items-center justify-center bg-[#142B45] font-[var(--font-serif)] text-3xl font-medium tracking-wide text-[#F3D78D]"
           >
-            {getInitials(member.full_name)}
+            {getInitials(fullName)}
           </div>
         )}
       </div>
 
       <h3 className="mt-3.5 font-[var(--font-serif)] text-[19px] font-medium tracking-tight text-[#142B45] leading-snug [overflow-wrap:anywhere]">
-        {member.full_name}
+        {fullName}
       </h3>
 
       {roleLabel && (
@@ -208,8 +215,6 @@ export function AdvisoryMemberCard({ member }: { member: TeamMember }) {
           {bioText}
         </p>
       )}
-
-      <MemberSocialRow name={member.full_name} links={member.social_links} />
     </article>
   );
 }

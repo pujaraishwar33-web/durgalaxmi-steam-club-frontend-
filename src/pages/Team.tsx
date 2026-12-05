@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   AdvisoryMemberCard,
   ExecutiveMemberCard,
+  TeamGridSkeleton,
 } from '../components/team/TeamProfileCards';
 import { ErrorBanner } from '../components/common/StateFeedback';
 import { SITE_INFO } from '../data/siteContent';
@@ -75,13 +76,9 @@ export default function Team() {
 
           <div className="mt-8">
             {loading ? (
-              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-label="Loading executive team">
-                {[0, 1, 2].map((item) => (
-                  <div key={item} className="h-64 animate-pulse rounded-2xl border border-[#E8EAED] bg-[#FAFBFD]" />
-                ))}
-              </div>
+              <TeamGridSkeleton count={5} />
             ) : executiveTeam.length > 0 ? (
-              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-x-6 gap-y-10 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
                 {executiveTeam.map((member) => (
                   <ExecutiveMemberCard key={member.id} member={member} />
                 ))}
@@ -138,13 +135,9 @@ export default function Team() {
 
           <div className="mt-8">
             {loading ? (
-              <div className="space-y-4" aria-label="Loading advisory committee">
-                {[0, 1].map((item) => (
-                  <div key={item} className="h-36 animate-pulse rounded-2xl border border-[#E2DDD3] bg-white" />
-                ))}
-              </div>
+              <TeamGridSkeleton count={4} />
             ) : advisoryCommittee.length > 0 ? (
-              <div className="grid gap-6 lg:grid-cols-2">
+              <div className="grid gap-x-6 gap-y-10 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
                 {advisoryCommittee.map((advisor) => (
                   <AdvisoryMemberCard key={advisor.id} member={advisor} />
                 ))}
