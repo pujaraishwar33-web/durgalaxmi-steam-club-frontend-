@@ -30,7 +30,7 @@ export function FeaturedVideoSlidesSection({ slides }: FeaturedVideoSlidesSectio
     () =>
       slides
         .filter((slide) => isSafeHttpUrl(slide.src) && !failedIds.has(slide.id))
-        .slice(0, 2),
+        .slice(0, 4),
     [slides, failedIds]
   );
 

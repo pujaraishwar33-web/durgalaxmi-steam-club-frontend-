@@ -200,7 +200,7 @@ export default function Home() {
     return slides;
   }, [galleryState.data]);
 
-  // Featured video slides from /api/homepage/videos/?placement=featured (up to 2)
+  // Featured video slides from /api/homepage/videos/?placement=featured (up to 4)
   const featuredVideoSlides: FeaturedVideoSlide[] = useMemo(() => {
     return featuredVideos
       .map((item) => {
@@ -221,7 +221,7 @@ export default function Home() {
         };
       })
       .filter((slide): slide is NonNullable<typeof slide> => slide !== null)
-      .slice(0, 2);
+      .slice(0, 4);
   }, [featuredVideos]);
 
   const lightboxSlides: LightboxSlide[] = useMemo(
