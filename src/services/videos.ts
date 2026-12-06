@@ -5,12 +5,10 @@ export async function getHomepageVideos(
   placement: 'hero' | 'featured'
 ): Promise<HomepageVideo[]> {
   try {
-    const data = await apiRequest<unknown>(
-      `/api/homepage/videos/?placement=${encodeURIComponent(placement)}`
-    );
+    const data = await apiRequest<unknown>('/api/homepage/videos/');
     const items = normalizeListResponse<HomepageVideo>(data);
     return items
-      .filter((item) => item.active !== false)
+      .filter((item) => item.active !== false && item.placement === placement)
       .sort((a, b) => (a.display_order ?? 0) - (b.display_order ?? 0));
   } catch (error) {
     // If the dedicated homepage videos endpoint is not yet provisioned (404),

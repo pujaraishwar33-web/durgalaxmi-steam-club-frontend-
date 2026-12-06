@@ -182,7 +182,8 @@ export default function Home() {
     activeHeroVideo?.video_url || activeHeroVideo?.video
   );
   const heroVideoPosterUrl = resolveMediaUrl(
-    activeHeroVideo?.poster_url ||
+    activeHeroVideo?.poster_image_url ||
+      activeHeroVideo?.poster_url ||
       activeHeroVideo?.poster ||
       activeHeroVideo?.thumbnail_url
   );
@@ -210,7 +211,10 @@ export default function Home() {
           id: item.id,
           src,
           posterUrl: resolveMediaUrl(
-            item.poster_url || item.poster || item.thumbnail_url
+            item.poster_image_url ||
+              item.poster_url ||
+              item.poster ||
+              item.thumbnail_url
           ),
           title: item.title?.trim() || 'Featured Video',
           description: item.description?.trim() || '',

@@ -107,6 +107,7 @@ export interface HomepageVideo {
   video_url?: string | null;
   poster?: string | null;
   poster_url?: string | null;
+  poster_image_url?: string | null;
   thumbnail_url?: string | null;
   action_label?: string | null;
   action_url?: string | null;
