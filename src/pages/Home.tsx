@@ -22,6 +22,7 @@ import {
   type HeroMediaSlide,
 } from '../components/home/HeroSteamShowcase';
 import { SteamStorySection } from '../components/home/SteamStorySection';
+import { TestimonialsCarouselSection } from '../components/home/TestimonialsCarouselSection';
 import { resolveMediaUrl } from '../services/api';
 import {
   getEvents,
@@ -462,83 +463,13 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 7. TESTIMONIALS (Live Django /api/events/testimonials/) */}
-      <section className="border-t border-[#EEEEEE] bg-white py-20">
-        <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
-          <SectionHeader title="Testimonials" />
-
-          <Reveal className="mt-8">
-            {testimonialState.loading ? (
-              <div className="grid gap-6 md:grid-cols-3">
-                {[0, 1, 2].map((i) => (
-                  <div
-                    key={i}
-                    className="h-52 rounded-xl border border-[#E8EAED] bg-[#F8F9FA] animate-pulse"
-                  />
-                ))}
-              </div>
-            ) : testimonialState.error ? (
-              <ErrorBanner
-                message={testimonialState.error}
-                onRetry={loadTestimonials}
-              />
-            ) : testimonialState.data.length === 0 ? (
-              <EmptyStateCard
-                title="No testimonials published yet"
-                description="Verified student and educator reflections from the backend will appear here."
-              />
-            ) : (
-              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {testimonialState.data.slice(0, 6).map((item) => {
-                  const avatar = resolveMediaUrl(item.avatar_url);
-                  return (
-                    <figure
-                      key={item.id}
-                      className="flex flex-col justify-between rounded-xl border border-[#E8EAED] bg-[#FAFBFD] p-7 sm:p-8 transition-all duration-200 hover:bg-white hover:border-[#CBD5E1] hover:shadow-xs"
-                    >
-                      <div>
-                        <span
-                          aria-hidden="true"
-                          className="block font-[var(--font-serif)] text-4xl leading-none text-[#2563EB]/35 select-none"
-                        >
-                          &ldquo;
-                        </span>
-                        <blockquote className="mt-2 font-[var(--font-serif)] text-base sm:text-[17px] text-[#142B45] leading-[1.7]">
-                          {item.comment}
-                        </blockquote>
-                      </div>
-                      <figcaption className="mt-7 flex items-center gap-3.5 border-t border-[#EEEEEE] pt-5">
-                        {avatar ? (
-                          <img
-                            src={avatar}
-                            alt={item.name}
-                            referrerPolicy="no-referrer"
-                            className="h-11 w-11 rounded-full object-cover ring-1 ring-[#E8EAED] shrink-0"
-                          />
-                        ) : (
-                          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#142B45] text-xs font-bold tracking-wider text-white">
-                            {item.name.slice(0, 2).toUpperCase()}
-                          </div>
-                        )}
-                        <div className="min-w-0">
-                          <div className="truncate text-sm font-bold text-[#142B45]">
-                            {item.name}
-                          </div>
-                          {item.role && (
-                            <div className="truncate text-xs font-medium text-[#5F6368] mt-0.5">
-                              {item.role}
-                            </div>
-                          )}
-                        </div>
-                      </figcaption>
-                    </figure>
-                  );
-                })}
-              </div>
-            )}
-          </Reveal>
-        </div>
-      </section>
+      {/* 7. VOICES OF OUR COMMUNITY (Live Django /api/events/testimonials/) */}
+      <TestimonialsCarouselSection
+        testimonials={testimonialState.data}
+        loading={testimonialState.loading}
+        error={testimonialState.error}
+        onRetry={loadTestimonials}
+      />
 
       <LightboxModal
         slides={lightboxSlides}

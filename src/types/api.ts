@@ -12,6 +12,7 @@ export interface Testimonial {
   comment: string;
   avatar?: string | null;
   avatar_url: string | null;
+  created_at?: string;
 }
 
 export type EventCategory =

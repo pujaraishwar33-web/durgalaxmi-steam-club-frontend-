@@ -128,9 +128,8 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-center gap-1.5 border-t border-[#E8EAED] pt-6 text-center text-xs text-[#5F6368]">
+        <div className="mt-12 flex flex-col items-center justify-center border-t border-[#E8EAED] pt-6 text-center text-xs text-[#5F6368]">
           <p>© {year} {SITE_INFO.clubName}</p>
-          <p>Science · Technology · Engineering · Arts · Mathematics</p>
         </div>
       </div>
     </footer>
